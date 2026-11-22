@@ -10,7 +10,7 @@ sections 7 and 8), the general case follows the same steps. Why these priors:
 [`2_the_three_priors.md`](../2_the_three_priors.md).
 
 Checks are named by the study of the validation they belong to (3b.2 is study
-3b, item 2; [`validation_tests.md`](https://github.com/dm-k1/flatcor-validation/blob/main/docs/validation_tests.md) gives each study's design).
+3b, item 2; [`validation_tests.md`](https://github.com/dm-k1/flatcor-simulation-studies/blob/v1-results/docs/validation_tests.md) gives each study's design).
 Places marked **TO REFRESH** are to be filled in from the full run.
 
 The prior is a product of three factors:
@@ -257,7 +257,7 @@ its normalising constants (including that of $z$'s density, which depends on
 $k$), so that the model's marginal likelihood can be estimated from it
 (section 7). With no predictors ($K = 0$) it is the intercept-only model.
 
-In these coordinates the prior has no peak. Study 1a ([`R/2_studies/1a_prior_sampling/`](https://github.com/dm-k1/flatcor-validation/blob/main/R/2_studies/1a_prior_sampling) in flatcor-validation)
+In these coordinates the prior has no peak. Study 1a ([`R/2_studies/1a_prior_sampling/`](https://github.com/dm-k1/flatcor-simulation-studies/tree/v1-results/R/2_studies/1a_prior_sampling) in flatcor-simulation-studies)
 checks that the prior is reproduced for $k$ = 1, 3 and 8 for each prior, and
 study 2a that the posterior is calibrated (simulation-based calibration, all
 three priors).
@@ -582,7 +582,7 @@ without the term is 1/(1 + BF₁₀).
 Bayarri, Berger, Forte and García-Donato (2012) list seven criteria that a
 default prior for model choice should meet. The table gives the status for
 each of the three priors. "Checked" means a numerical check in study 3b
-([`R/2_studies/3b_default_criteria/`](https://github.com/dm-k1/flatcor-validation/blob/main/R/2_studies/3b_default_criteria) in flatcor-validation; invariance in study 1b), with flatcor's
+([`R/2_studies/3b_default_criteria/`](https://github.com/dm-k1/flatcor-simulation-studies/tree/v1-results/R/2_studies/3b_default_criteria) in flatcor-simulation-studies; invariance in study 1b), with flatcor's
 Bayes factor by bridge sampling, in the settings it covers (growing $k$ up to
 90); none of the criteria is proven analytically here. **TO REFRESH:** the
 results in the table, from the full run.

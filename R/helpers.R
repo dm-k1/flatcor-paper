@@ -2,7 +2,7 @@
 ##  Helpers of the scripts behind the docs (R/motivating_simulation.R):
 ##  parallel work with an independent random stream per item, saving figures,
 ##  and the simulation's own pass/fail checks (M0 to M4). Not part of the
-##  validation (dm-k1/flatcor-validation).
+##  validation (dm-k1/flatcor-simulation-studies).
 ## =====================================================================
 
 ## ---- Text encoding ------------------------------------------------------------------

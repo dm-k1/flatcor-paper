@@ -163,7 +163,7 @@ rather than left for the reader to find:
   (3b.3 to 3b.5).
 
 No branch has every property. The validation
-([`validation.ipynb`](https://github.com/dm-k1/flatcor-validation/blob/main/validation.ipynb)) checks that each works correctly
+([`validation.ipynb`](https://github.com/dm-k1/flatcor-simulation-studies/blob/v1-results/validation.ipynb)) checks that each works correctly
 as a Bayesian prior; how the trade-offs play out in use is a later study.
 **TO REFRESH:** the recommendation with its costs, from the results.
 

@@ -7,7 +7,7 @@
 ##  prior: it draws correlation matrices of (y, x1 ... xk) with every valid
 ##  matrix equally likely, and looks at what k does. Only then does it show
 ##  the three intuitive ways of deciding what should stay flat, which are the
-##  three priors the validation (dm-k1/flatcor-validation) compares. It explains the
+##  three priors the validation (dm-k1/flatcor-simulation-studies) compares. It explains the
 ##  project and validates nothing, so it lives here with the code behind the
 ##  docs.
 ##

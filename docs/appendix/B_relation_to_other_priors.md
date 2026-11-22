@@ -17,7 +17,7 @@ three priors come from is described in
 [`1_why_a_choice.md`](../1_why_a_choice.md), sections 2 and 3 (the motivating simulation).
 
 Checks are named by the study of the validation they belong to (3b.5 is
-study 3b, item 5; [`validation_tests.md`](https://github.com/dm-k1/flatcor-validation/blob/main/docs/validation_tests.md) gives each study's design),
+study 3b, item 5; [`validation_tests.md`](https://github.com/dm-k1/flatcor-simulation-studies/blob/v1-results/docs/validation_tests.md) gives each study's design),
 or by their name in the motivating simulation (M0 to M4,
 [`R/motivating_simulation.R`](../../R/motivating_simulation.R)).
 Places marked **TO REFRESH** are to be filled in from the full run.

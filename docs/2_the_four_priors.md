@@ -1,12 +1,14 @@
-# 2. The three priors
+# 2. The four priors
 
-The fork of [`1_why_a_choice.md`](1_why_a_choice.md) leaves three priors, and
-they form one family: **$R^2 \sim \mathrm{Beta}(a, 1)$ with a uniform
+The fork of [`1_why_a_choice.md`](1_why_a_choice.md) leaves four priors. Three
+of them form one family: **$R^2 \sim \mathrm{Beta}(a, 1)$ with a uniform
 direction**, where the **direction** (= how the total is split over the
 predictors, in explained variance) is equally likely to be any split. They
-differ only in the shape $a$. This document describes the family and what each
-prior expects, how the total is divided over the predictors, and what the
-package computes with them. How the priors become a density and a Bayes factor is derived in
+differ only in the shape $a$. The fourth, independent flat partial r, is
+outside that family: it keeps every predictor's partial correlation flat on its
+own and lets $R^2$ follow from that. This document describes the family, the
+fourth prior, what each prior expects, how the total is divided over the
+predictors, and what the package computes with them. How the priors become a density and a Bayes factor is derived in
 [appendix A](appendix/A_derivations.md); how they relate to other default
 priors is in [appendix B](appendix/B_relation_to_other_priors.md).
 
@@ -14,12 +16,15 @@ priors is in [appendix B](appendix/B_relation_to_other_priors.md).
 
 ## What each prior keeps flat
 
-The three candidates, what each keeps flat and how each lines up with what
+The four candidates, what each keeps flat and how each lines up with what
 random correlation matrices do, are compared in
-[`1_why_a_choice.md`](1_why_a_choice.md), section 3. In short: flat partial
-r keeps each partial correlation flat and lets the total grow with $k$; flat
-R and flat R-squared keep the total fixed and let each partial correlation
-narrow. All three spread the weight evenly over what is possible (valid
+[`1_why_a_choice.md`](1_why_a_choice.md), section 3. In short: joint
+flat partial r keeps each partial correlation flat and lets the total grow
+with $k$, but the partial correlations are linked, so the total grows slowly.
+Independent flat partial r gives each partial correlation its own flat prior,
+not linked to the others; every effect stays flat and nothing keeps the total
+in check. Flat R and flat R-squared keep the total fixed and let each partial
+correlation narrow. All four spread the weight evenly over what is possible (valid
 correlation matrices), with no scale chosen by convention; they differ in
 which quantity stays flat as predictors are added.
 
@@ -27,14 +32,15 @@ which quantity stays flat as predictors are added.
 
 ## The family
 
-The three shapes of $R^2 \sim \mathrm{Beta}(a, 1)$, side by side:
+The three shapes of $R^2 \sim \mathrm{Beta}(a, 1)$, side by side (independent
+flat partial r is described after the table):
 
 ```
                          k = 1: flat on r (Jeffreys)
                                   |
         ---------------------------+---------------------------
         |                          |                          |
-  FLAT PARTIAL R              FLAT R                     FLAT R-SQUARED
+  JOINT FLAT PARTIAL R              FLAT R                     FLAT R-SQUARED
   every correlation matrix    the total R flat           the total R² flat
   equally likely              for every k                for every k
   a = k/2                     a = 1/2                    a = 1
@@ -51,26 +57,58 @@ The three shapes of $R^2 \sim \mathrm{Beta}(a, 1)$, side by side:
 
 | Prior | `prior =` | $a$ | At $k = 1$ | Per coefficient | Where it is derived |
 |---|---|---|---|---|---|
-| flat partial r | `"flat_partial_r"` | $k/2$ | Jeffreys | flat partial correlation, any $k$ | [appendix B](appendix/B_relation_to_other_priors.md), "How Beta(k/2, 1) was found" |
+| joint flat partial r | `"joint_partial_r"` | $k/2$ | Jeffreys | flat partial correlation, any $k$ | [appendix B](appendix/B_relation_to_other_priors.md), "How Beta(k/2, 1) was found" |
+| independent flat partial r | `"independent_partial_r"` | none (not a Beta shape) | same prior as joint flat partial r (and flat R) | flat partial correlation, any $k$, each on its own | below, "Independent flat partial r" |
 | flat R | `"flat_r"` | ½ | Jeffreys | share ~ Beta(½, (k−1)/2) of the total | "The share per predictor" below |
 | flat R-squared | `"flat_r_squared"` | 1 | flat on $r^2$, not on $r$ | share ~ Beta(½, (k−1)/2) of the total | [appendix A](appendix/A_derivations.md), section 2 |
 
-The default prior is **flat partial r**; a function that uses it because no
+The default prior is **joint flat partial r**; a function that uses it because no
 prior was given says so once per session, and `prior =` selects the others.
-**TO REFRESH:** why flat partial r is the default, and its costs, from the
+**TO REFRESH:** why joint flat partial r is the default, and its costs, from the
 results of the validation. Flat R and flat R-squared remain available.
 
-Flat partial r is the $R^2$ prior of rstanarm's `stan_lm` with η = 1. All
-three are mixtures of Zellner g-priors, the family of the JZS default, for the
+Joint flat partial r is the $R^2$ prior of rstanarm's `stan_lm` with η = 1. The
+three priors of the family are mixtures of Zellner g-priors, the family of the JZS default, for the
 shapes where such a mixture exists ([appendix A](appendix/A_derivations.md),
 section 8). Each Bayes factor is also computed by one route that works for
-every $a$ (appendix A, section 7). Each prior has one property that singles it out:
+every $a$ (appendix A, section 7). Each prior of the family has one property that singles it out:
 
 | | Unique property | Shown in |
 |---|---|---|
-| flat partial r | the only `stan_lm` shape (η = 1) where every coefficient's partial correlation is Jeffreys' flat correlation, whatever $k$ is | [appendix B](appendix/B_relation_to_other_priors.md), "Why η = 1"; motivating simulation, check M2 |
+| joint flat partial r | the only `stan_lm` shape (η = 1) where every coefficient's partial correlation is Jeffreys' flat correlation, whatever $k$ is | [appendix B](appendix/B_relation_to_other_priors.md), "Why η = 1"; motivating simulation, check M2 |
 | flat R | the only g-mixture whose $R^2$ prior is the same for every $k$ *and* is Jeffreys' prior at $k = 1$ | appendix A, section 8 |
 | flat R-squared | the total explained share is flat on its own scale, for every $k$ | by construction; motivating simulation, check M4 |
+
+---
+
+## Independent flat partial r
+
+Each predictor's partial correlation with $y$, given the other predictors,
+gets its own flat $U(-1, 1)$ prior, not linked to the others. The density is
+$2^{-k}$ on the cube $(-1, 1)^k$. With the partial correlations $\rho_j$, the
+coefficients are
+
+$$
+b_j = \frac{\sigma\,\rho_j}{s_j \sqrt{1 - \rho_j^2}},
+\qquad s_j^2 = 1 / \mathrm{diag}(\Sigma^{-1})_j,
+$$
+
+where $s_j^2$ is the residual variance of $x_j$ given the other predictors.
+The prior keeps every effect flat, as joint flat partial r does, but it does
+not tie the effects together. The implied $R^2 = b'\Sigma b / (\sigma^2 +
+b'\Sigma b)$ has no closed form for $k > 1$. It depends on how correlated the
+predictors are ($\Sigma$), and nothing keeps the total in check as $k$ grows.
+It is shown by simulation
+(`draw_coefficients_from_prior(n, Sigma, prior = "independent_partial_r")`,
+which returns `R_squared` and `partial_r` as attributes). With $k = 1$ it is
+the same prior as joint flat partial r and flat R, a flat $r$. Its Bayes factor
+comes from the same Stan model and bridge sampling as the others
+([appendix A](appendix/A_derivations.md), sections 6 and 7).
+
+Because it is not a Beta($a$, 1) shape with a uniform direction, the sections
+below on the share per predictor and on the amount of prior mass near zero
+describe the three priors of the family. The numbers for the independent prior
+come from the planned comparison.
 
 ---
 
@@ -79,7 +117,8 @@ every $a$ (appendix A, section 7). Each prior has one property that singles it o
 A given total can be divided over the predictors in many ways: with two
 predictors, any point on a circle; with three, any point on a sphere. Without
 knowledge about the predictors, every division is equally plausible. All
-three branches make this assumption and differ only in the total.
+three branches of the family make this assumption and differ only in the
+total.
 
 "Equally plausible" is measured in explained variance, so the prior itself
 handles correlated predictors: two predictors that overlap cannot both claim
@@ -88,7 +127,7 @@ the shared part.
 **The judgement in this step** is symmetry. It is also the only split that
 does not depend on the order or coding of the predictors. A flat Dirichlet on
 the shares, for example, gives a different prior when correlated predictors
-are listed in another order. For flat partial r it is not a separate choice,
+are listed in another order. For joint flat partial r it is not a separate choice,
 because "every correlation matrix equally likely" already implies a uniform
 direction.
 
@@ -128,7 +167,7 @@ Predictor 1's own ratio of explained to unexplained variance (its Cohen's
 $f^2$) is then share × $R^2/(1-R^2)$, with $R^2 \sim$ Beta($a$, 1): the
 prior each branch implies for one coefficient.
 
-- **Flat partial r** ($a = k/2$): the mixture is exactly a flat partial
+- **Joint flat partial r** ($a = k/2$): the mixture is exactly a flat partial
   correlation, for every $k$. The total grows with $k$ just fast enough to
   keep each coefficient's partial correlation flat (motivating simulation,
   check M2; validation study 1a, the partial correlations).
@@ -144,21 +183,26 @@ The motto "define what's possible, not what you expect" applies to whatever
 is kept flat. Each branch still carries expectations, and they are stated here
 rather than left for the reader to find:
 
-|                                                                   | Flat partial r                                 | Flat R              | Flat R-squared     |
-| ----------------------------------------------------------------- | ---------------------------------------------- | ------------------- | ------------------ |
-| $E[R^2]$                                                        | $k/(k+2)$: 1/3, 3/5, 5/6 at $k$ = 1, 3, 10 | 1/3                 | 1/2                |
-| median $R^2$                                                    | $0.5^{2/k}$: .25, .63, .87                | .25                | .50               |
-| expected explained variance per predictor, $E[\text{share} \times R^2]$ | $1/(k+2)$                                    | $1/(3k)$          | $1/(2k)$         |
-| one coefficient's prior                                           | flat partial correlation, any $k$            | narrows with $k$  | narrows with $k$ |
-| evidence for the null against the intercept-only model grows like | $\tfrac k2 \log n$                           | $\tfrac12 \log n$ | $\log n$         |
+|                                                                   | Joint flat partial r                                 | Independent flat partial r | Flat R              | Flat R-squared     |
+| ----------------------------------------------------------------- | ---------------------------------------------- | --- | ------------------- | ------------------ |
+| $E[R^2]$                                                        | $k/(k+2)$: 1/3, 3/5, 5/6 at $k$ = 1, 3, 10 | no closed form for $k > 1$ (depends on $\Sigma$); simulated | 1/3                 | 1/2                |
+| median $R^2$                                                    | $0.5^{2/k}$: .25, .63, .87                | no closed form for $k > 1$ (depends on $\Sigma$); simulated | .25                | .50               |
+| expected explained variance per predictor, $E[\text{share} \times R^2]$ | $1/(k+2)$                                    | to come (planned comparison) | $1/(3k)$          | $1/(2k)$         |
+| one coefficient's prior                                           | flat partial correlation, any $k$            | flat partial correlation, any $k$, each on its own | narrows with $k$  | narrows with $k$ |
+| evidence for the null against the intercept-only model grows like | $\tfrac k2 \log n$                           | to come (planned comparison) | $\tfrac12 \log n$ | $\log n$         |
 
 - Under flat R and flat R-squared, adding predictors does not add explained
   variance to the prior. This acts as a built-in correction for testing many
   predictors, and as shrinkage towards zero at small $n$.
-- Under flat partial r, each coefficient keeps the same prior whatever the
+- Under joint flat partial r, each coefficient keeps the same prior whatever the
   model around it, and a large model claims a large total.
+- Under independent flat partial r, each coefficient also keeps the same prior,
+  but the partial correlations are not linked, so nothing holds the total back:
+  the claimed $R^2$ runs towards 1 as $k$ grows, faster than under joint flat
+  partial r ([`1_why_a_choice.md`](1_why_a_choice.md), section 3).
 - The amount of prior mass near zero sets the rate in the last row:
-  $P(R^2 < 1/n) \approx n^{-a}$ for $R^2 \sim$ Beta($a$, 1). Validation
+  $P(R^2 < 1/n) \approx n^{-a}$ for $R^2 \sim$ Beta($a$, 1). The independent
+  prior has no such $a$; its rate comes from the planned comparison. Validation
   study 3b measures this rate as the slope of the evidence against $\log n$
   (3b.3 to 3b.5).
 

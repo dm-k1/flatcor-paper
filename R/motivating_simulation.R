@@ -7,7 +7,8 @@
 ##  prior: it draws correlation matrices of (y, x1 ... xk) with every valid
 ##  matrix equally likely, and looks at what k does. Only then does it show
 ##  the three intuitive ways of deciding what should stay flat, which are the
-##  three priors the validation (dm-k1/flatcor-simulation-studies) compares. It explains the
+##  three priors of the family the validation (dm-k1/flatcor-simulation-studies) compares
+##  (independent flat partial r, the fourth prior, is not simulated here). It explains the
 ##  project and validates nothing, so it lives here with the code behind the
 ##  docs.
 ##
@@ -20,7 +21,7 @@
 ##
 ##  Part 2. Three choices of what stays flat. Each keeps one quantity flat at
 ##    every k, and the others move:
-##    partial r flat: the matrices of part 1 as they are (prior flat_partial_r),
+##    partial r flat: the matrices of part 1 as they are (prior joint_partial_r),
 ##    R flat:         the same matrices, rescaled so that R is flat (flat_r),
 ##    R-squared flat: the same matrices, rescaled so that R^2 is flat
 ##                    (flat_r_squared).

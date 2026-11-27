@@ -6,8 +6,9 @@ answers in four steps. Section 1 states the starting point, a flat
 correlation for one predictor. Section 2 makes no further choice: it draws
 correlation matrices with every valid matrix equally likely and reports what
 the number of predictors $k$ does to them. Section 3 takes the three
-quantities one might keep flat (the partial correlation, $R$ and $R^2$) and
-shows, analytically and by simulation, how each lines up with that behaviour.
+quantities one might keep flat (the partial correlation, $R$ and $R^2$), with
+the partial correlation kept flat in two ways, and shows, analytically and by
+simulation, how each of the four candidates lines up with that behaviour.
 Section 4 says what is left for the validation to decide.
 
 The correlation-matrix figures come from the motivating simulation
@@ -114,22 +115,25 @@ uses only the matrices.
 
 ---
 
-## 3. Three candidates for what stays flat, and how each lines up
+## 3. Four candidates for what stays flat, and how each lines up
 
-A default prior for $k$ predictors could keep one of three quantities flat,
-each of which is the flat correlation of section 1 when $k = 1$:
+A default prior for $k$ predictors could keep one of three quantities flat
+(the partial correlation can be kept flat in two ways), each of which is the flat correlation of section 1 when $k = 1$:
 
 | Candidate | What is flat, for every $k$ | $R^2$ prior | At $k = 1$ |
 |---|---|---|---|
-| **flat partial r** | each partial correlation | Beta($k/2$, 1) | Jeffreys' flat correlation |
+| **joint flat partial r** | each partial correlation | Beta($k/2$, 1) | Jeffreys' flat correlation |
+| **independent flat partial r** | each partial correlation, on its own, not linked to the others | no closed form for $k > 1$ (depends on $\Sigma$); simulated | Jeffreys' flat correlation |
 | **flat R** | the multiple correlation $R$ | Beta(½, 1) | Jeffreys' flat correlation ($R = \|r\|$) |
 | **flat R-squared** | $R^2$ | Beta(1, 1) | flat on $r^2$, not on $r$ |
 
-All three spread the total over the predictors in the same way, with every
-split equally likely ([`2_the_three_priors.md`](2_the_three_priors.md)); they
-differ only in the distribution of the total.
+Joint flat partial r, flat R and flat R-squared spread the total over the
+predictors in the same way, with every split equally likely
+([`2_the_four_priors.md`](2_the_four_priors.md)); they differ only in the
+distribution of the total. Independent flat partial r is outside that family
+(described below).
 
-**Flat partial r is what random correlation matrices give.** Under "every
+**Joint flat partial r is what random correlation matrices give.** Under "every
 valid matrix equally likely":
 
 - the partial correlation of $y$ with any one predictor, given all the
@@ -163,22 +167,27 @@ flat (the rescaling keeps every matrix valid, $R < 1$):
 
 | $k$                                      | 1   | 2   | 5   | 10  | 20  | 50  |
 | ---------------------------------------- | --- | --- | --- | --- | --- | --- |
-| flat partial r: P(\|partial r\| > .30)   | .70 | .70 | .70 | .70 | .70 | .70 |
+| joint flat partial r: P(\|partial r\| > .30)   | .70 | .70 | .70 | .70 | .70 | .70 |
+| independent flat partial r: P(\|partial r\| > .30) | .70 | .70 | .70 | .70 | .70 | .70 |
 | flat R: P(\|partial r\| > .30)           | .70 | .50 | .32 | .22 | .14 | .07 |
 | flat R-squared: P(\|partial r\| > .30)   | .91 | .70 | .49 | .36 | .25 | .14 |
 
 Flat R keeps P($R^2$ > .50) at .29 and flat R-squared keeps it at .50, for
-every $k$; under flat partial r it rises with $k$, as in section 2.
+every $k$; under joint flat partial r it rises with $k$, as in section 2.
 
 ![](figures/motivation_three_versions_against_k.png)
 
 (`figures/motivation_partial_r_R_R2_by_k.png` shows the three distributions of
 the partial correlation, $R$ and $R^2$ for selected $k$.)
 
-**A flat prior per predictor does not work either.** Giving each coefficient
-its own flat partial correlation, independently, ignores that the predictors
-share one outcome. Each predictor then brings its own expected contribution,
-and the explained variance the prior claims before seeing data runs to 1:
+**Independent flat partial r keeps every effect flat and lets the total grow
+without a check.** Giving each coefficient its own flat partial correlation,
+independently, ignores that the predictors share one outcome. Each predictor
+then brings its own expected contribution, and the explained variance the
+prior claims before seeing data runs to 1. This is the trade-off of the
+candidate: every effect stays flat, as under joint flat partial r, but nothing
+links the effects, so $R^2$ is not held back. It is one of the four priors
+flatcor offers (`independent_partial_r`):
 
 ![](figures/2_drift.png)
 
@@ -186,11 +195,11 @@ and the explained variance the prior claims before seeing data runs to 1:
 | ------------------------------------------------------------------ | --------------------------------- | ---------- | ---------- |
 | JZS default (Cauchy, scale 0.354)                                  | .11                              | .72       | .89       |
 | independent flat partial correlation per predictor                 | .25                              | .997      | 1.00       |
-| **flat partial r** (every correlation matrix equally likely)       | .25                              | .87       | .95       |
+| **joint flat partial r** (every correlation matrix equally likely)       | .25                              | .87       | .95       |
 | **flat R**                                                         | .25                              | .25       | .25       |
 | **flat R-squared**                                                 | .50                              | .50       | .50       |
 
-Under flat partial r the total grows too, but much less, because the partial
+Under joint flat partial r the total grows too, but much less, because the partial
 correlations of one valid matrix are not independent contributions to the
 total.
 
@@ -214,14 +223,15 @@ Lewandowski, Kurowicka and Joe (2009) at $k$ = 1, 3 and 8 finds no difference
 ## 4. What is left for the validation
 
 Section 3 shows which candidate keeps the behaviour of random correlation
-matrices: flat partial r does, flat R does only at $k = 1$, and flat
-R-squared does not. That is an argument about where the prior comes from. It
-does not yet show that flat partial r makes the better default. Two questions
-come first, for each of the three: does it work correctly as a Bayesian prior
+matrices: joint flat partial r does, flat R does only at $k = 1$, and flat
+R-squared does not. Independent flat partial r keeps each partial correlation
+flat but not the total those matrices imply. That is an argument about where the prior comes from. It
+does not yet show that joint flat partial r makes the better default. Two questions
+come first, for each of the four: does it work correctly as a Bayesian prior
 (the software draws it, its posterior and its Bayes factors are computed
 correctly, and it behaves the way a default prior should), and how does it
 behave as a test as predictors are added? The
-validation answers the first for all three, in the same way for each
+validation answers the first for all four, in the same way for each
 ([`validation.ipynb`](https://github.com/dm-k1/flatcor-simulation-studies/blob/v1-results/validation.ipynb); what each study tests is in
 [`validation_tests.md`](https://github.com/dm-k1/flatcor-simulation-studies/blob/v1-results/docs/validation_tests.md)); the second is a later study. Under flat R
 and flat R-squared, one consequence of section 3 is already predictable: a
@@ -229,5 +239,5 @@ prior that narrows each partial correlation as $k$ grows expects each
 coefficient to be a smaller part of the total, so its test of one coefficient
 changes with the number of other predictors in the model.
 
-The next document, [`2_the_three_priors.md`](2_the_three_priors.md),
-describes the three priors as one family and what each expects.
+The next document, [`2_the_four_priors.md`](2_the_four_priors.md),
+describes the four priors, three of them as one family, and what each expects.

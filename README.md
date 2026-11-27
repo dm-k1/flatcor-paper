@@ -22,7 +22,7 @@ marginal correlation narrows, and the explained variance $R^2$ grows
 ![What adding predictors does to random correlation matrices](docs/figures/motivation_what_k_does.png)
 
 That leaves three candidate default priors, each flat on one quantity for
-every $k$: **flat partial r** (what random matrices give; $R^2 \sim$
+every $k$: **joint flat partial r** (what random matrices give; $R^2 \sim$
 Beta($k/2$, 1)), **flat R** and **flat R²** (the total held fixed, so each
 partial correlation narrows as $k$ grows).
 
@@ -30,7 +30,7 @@ partial correlation narrows as $k$ grows).
 
 | Repository | What it holds |
 |---|---|
-| **Objective-bayes** (this one) | the argument and the paper: the introduction, the three priors and their derivations, the relation to other priors, the reading list, the motivating simulation |
+| **Objective-bayes** (this one) | the argument and the paper: the introduction, the four priors and their derivations, the relation to other priors, the reading list, the motivating simulation |
 | [**flatcor-simulation-studies**](https://github.com/dm-k1/flatcor-simulation-studies) | the validation: six studies of whether each prior works correctly within the Bayesian framework |
 | [**flatcor**](https://github.com/dm-k1/flatcor) | the R package |
 
@@ -38,18 +38,18 @@ partial correlation narrows as $k$ grows).
 
 | | Document | Where | What it is |
 |---|---|---|---|
-| 1 | [`docs/1_why_a_choice.md`](docs/1_why_a_choice.md) | here | **Why a choice is needed**: what adding predictors does to valid correlation matrices, and the three intuitive choices of what stays flat |
-| 2 | [`docs/2_the_three_priors.md`](docs/2_the_three_priors.md) | here | **The three priors**: the family $R^2 \sim$ Beta($a$, 1), what each keeps flat and expects, what the package computes |
+| 1 | [`docs/1_why_a_choice.md`](docs/1_why_a_choice.md) | here | **Why a choice is needed**: what adding predictors does to valid correlation matrices, and the intuitive choices of what stays flat (four candidates) |
+| 2 | [`docs/2_the_four_priors.md`](docs/2_the_four_priors.md) | here | **The four priors**: the family $R^2 \sim$ Beta($a$, 1) (three of them), independent flat partial r, what each keeps flat and expects, what the package computes |
 | 3 | [the validation](https://github.com/dm-k1/flatcor-simulation-studies) | flatcor-simulation-studies | **Does each prior work?** Six studies, and what each tests |
 | A | [`docs/appendix/A_derivations.md`](docs/appendix/A_derivations.md) | here | The derivations: the density, the Stan model, the Bayes factors, the default-prior criteria |
-| B | [`docs/appendix/B_relation_to_other_priors.md`](docs/appendix/B_relation_to_other_priors.md) | here | How the three relate to JZS, `stan_lm`, R2-D2 and other priors; what is new here and what is not |
+| B | [`docs/appendix/B_relation_to_other_priors.md`](docs/appendix/B_relation_to_other_priors.md) | here | How the four relate to JZS, `stan_lm`, R2-D2 and other priors; what is new here and what is not |
 | | [`docs/reading_list.md`](docs/reading_list.md) | here | What to read, and why |
 | | the paper | here, **to be written** | The results of the validation and the recommendation |
 
 ## Open questions
 
 - **The empirical question between the priors:** how explained variance grows
-  with the number of predictors in published regressions. Flat partial r
+  with the number of predictors in published regressions. Joint flat partial r
   predicts a median $R^2$ of .76 with 5 predictors; flat R predicts .25 and
   flat R-squared .50 at any size.
 - **How the priors behave in use**, a later study: how often the test of a
@@ -79,7 +79,7 @@ from this folder (`Rscript R/motivating_simulation.R`).
 These files come from the repository that is now
 [flatcor-simulation-studies](https://github.com/dm-k1/flatcor-simulation-studies), with their
 git history: the argument and the validation grew up together there until
-November 2026, when the paper side moved here. Part 2 (the three priors),
+November 2026, when the paper side moved here. Part 2 (the four priors),
 appendix A and their figures followed on 18 November 2026.
 
 ## Author

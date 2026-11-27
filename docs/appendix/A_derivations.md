@@ -1,13 +1,18 @@
 # Appendix A. How the prior calculates
 
-This document covers all three priors: flat partial r
-(`prior = "flat_partial_r"`), flat R (`"flat_r"`) and flat R-squared
-(`"flat_r_squared"`). They form one family, $R^2 \sim \mathrm{Beta}(a, 1)$ with
+This document covers all four priors: joint flat partial r
+(`prior = "joint_partial_r"`), independent flat partial r
+(`"independent_partial_r"`), flat R (`"flat_r"`) and flat R-squared
+(`"flat_r_squared"`). Three of them form one family, $R^2 \sim \mathrm{Beta}(a, 1)$ with
 a uniform direction and $a = k/2$, ½ or 1, and they differ only in factor 1
-below. Where a derivation is written out for one shape (flat R, $a = ½$, in
+below. The factor derivations in sections 1 to 5 and 8 are for these three.
+Independent flat partial r is outside that family: it is not a Beta($a$, 1)
+shape, and its $R^2$ depends on $\Sigma$ and has no closed form for $k > 1$.
+It enters only where the Stan model and the Bayes factor are described
+(sections 6 and 7). Where a derivation is written out for one shape (flat R, $a = ½$, in
 sections 7 and 8), the general case follows the same steps. Why these priors:
 [`1_why_a_choice.md`](../1_why_a_choice.md) and
-[`2_the_three_priors.md`](../2_the_three_priors.md).
+[`2_the_four_priors.md`](../2_the_four_priors.md).
 
 Checks are named by the study of the validation they belong to (3b.2 is study
 3b, item 2; [`validation_tests.md`](https://github.com/dm-k1/flatcor-simulation-studies/blob/v1-results/docs/validation_tests.md) gives each study's design).
@@ -30,7 +35,7 @@ $$
    predictors and the outcome.
 
 Factors 1 and 2 carry the judgements; the reasons are in
-[`1_why_a_choice.md`](../1_why_a_choice.md), section 3, and [`2_the_three_priors.md`](../2_the_three_priors.md), "Dividing the total". Factor 3 carries
+[`1_why_a_choice.md`](../1_why_a_choice.md), section 3, and [`2_the_four_priors.md`](../2_the_four_priors.md), "Dividing the total". Factor 3 carries
 none. It only converts units, so that the prior becomes a density per point of
 $\beta$, which is what estimation software needs.
 
@@ -102,11 +107,11 @@ $P(R \le u) = u^{2a}$, and the density on $R$ is $2a\,R^{2a-1}$.
 
 | Prior | $a$ | Density on $R$ | In words |
 |---|---|---|---|
-| flat partial r | $k/2$ | $k R^{k-1}$ | every correlation matrix of $(y, x_1 \ldots x_k)$ equally likely |
+| joint flat partial r | $k/2$ | $k R^{k-1}$ | every correlation matrix of $(y, x_1 \ldots x_k)$ equally likely |
 | flat R | ½ | 1 | $R$ flat for every $k$: $P(R \le u) = u$ |
 | flat R-squared | 1 | $2R$ | $R^2$ flat for every $k$ |
 
-With one predictor, flat partial r and flat R are the same prior ($a = ½$),
+With one predictor, joint flat partial r and flat R are the same prior ($a = ½$),
 Jeffreys' flat prior on the correlation.
 
 Estimation needs this density per unit of the length $f$ instead of per unit
@@ -152,7 +157,7 @@ $$
 | 3 | a sphere surface | $4\pi f^2$ |
 
 For $k = 1$, factors 1 and 2 together give $\tfrac12 (1+f^2)^{-3/2}$ for flat
-R and flat partial r. This is the flat-correlation prior on the effect-size
+R and joint flat partial r. This is the flat-correlation prior on the effect-size
 scale (figure 1 in `1_why_a_choice.md`, in the paper repository Objective-bayes), a $t$ distribution with 2 degrees
 of freedom and scale $1/\sqrt2$ on $\beta/\sigma$. For flat R-squared they give
 $|f|(1+f^2)^{-2}$.
@@ -160,11 +165,11 @@ $|f|(1+f^2)^{-2}$.
 ![](../figures/4_three_factors.png)
 
 The density has a peak at $\beta = 0$ for flat R with $k \ge 2$ and for flat
-R-squared with $k \ge 3$, and none for flat partial r. For $k \ge 2$ the
+R-squared with $k \ge 3$, and none for joint flat partial r. For $k \ge 2$ the
 size $A_k f^{k-1}$ goes to 0 as $f \to 0$, and factor 1 goes to 0 like
 $f^{2a-1}$, so the density per point behaves like $f^{2a-k}$ near $\beta = 0$.
 That is an infinitely high but integrable peak for flat R ($f^{1-k}$) and for
-flat R-squared with $k \ge 3$ ($f^{2-k}$), and no peak for flat partial r
+flat R-squared with $k \ge 3$ ($f^{2-k}$), and no peak for joint flat partial r
 ($f^0$). A sampler that moves through $\beta$ directly misses this peak for
 larger $k$, without any warning. For that reason estimation samples $R$ and
 the direction instead (section 6).
@@ -249,10 +254,12 @@ uses one that keeps $\lVert z\rVert$ near 1. Stan's built-in `unit_vector`
 does the same with a standard normal $z$, which lets $\lVert z\rVert$ come
 close to 0; there the direction is undefined and the sampler can struggle.
 
-The same Stan model serves all three priors, because the prior enters only
-through factor 1. The data value `r_squared_shape` is $a$, and one line adds
+The same Stan model serves the three priors of the family, because the prior
+enters only through factor 1. The data value `r_squared_shape` is $a$, and one line adds
 `target += log(2 * r_squared_shape) + (2 * r_squared_shape - 1) * log(R_magnitude)`.
-Factors 2 and 3 are the same for all three. Every density is written with all
+Factors 2 and 3 are the same for all three. The Bayes factor of independent
+flat partial r also comes from flatcor's Stan model and bridge sampling; its
+prior is not a factor 1 of this form, and its derivation is not written out here. Every density is written with all
 its normalising constants (including that of $z$'s density, which depends on
 $k$), so that the model's marginal likelihood can be estimated from it
 (section 7). With no predictors ($K = 0$) it is the intercept-only model.
@@ -260,7 +267,7 @@ $k$), so that the model's marginal likelihood can be estimated from it
 In these coordinates the prior has no peak. Study 1a ([`R/2_studies/1a_prior_sampling/`](https://github.com/dm-k1/flatcor-simulation-studies/tree/v1-results/R/2_studies/1a_prior_sampling) in flatcor-simulation-studies)
 checks that the prior is reproduced for $k$ = 1, 3 and 8 for each prior, and
 study 2a that the posterior is calibrated (simulation-based calibration, all
-three priors).
+three priors of the family; the independent prior to come).
 
 ---
 
@@ -351,7 +358,7 @@ $$
 p_k(c) \propto (1 - c^2)^{(k-3)/2}, \qquad -1 < c < 1 ;
 $$
 
-its square $c^2$ is the **share** of [`2_the_three_priors.md`](../2_the_three_priors.md),
+its square $c^2$ is the **share** of [`2_the_four_priors.md`](../2_the_four_priors.md),
 "The share per predictor", which follows Beta(½, (k−1)/2). Averaging gives
 
 $$
@@ -426,7 +433,7 @@ $$
 - $W$ is the one-predictor part: for $k = 1$, $B = 1$, and this is the
   Inverse-Gamma(1, $n/2$) of section 7, step 2.
 - $B$ is again the share: the squared alignment $c^2$ of section 7, and the
-  share of [`2_the_three_priors.md`](../2_the_three_priors.md), "The share per predictor". Averaging over
+  share of [`2_the_four_priors.md`](../2_the_four_priors.md), "The share per predictor". Averaging over
   directions in section 7 is the same as averaging over $B$ here.
 - The construction works because $f^2 = B W \chi^2_k$, and $B\,\chi^2_k$ has the
   distribution of $\chi^2_1$ (a Beta(½, (k−1)/2) share of a $\chi^2_k$ is a
@@ -459,7 +466,7 @@ $$
 flatcor's tests evaluate it with `integrate()` as an independent reference for
 the package's Bayes factor (section 7, "How the package computes it").
 
-The table places the three priors among the other mixtures by their median
+The table places the three priors of the family among the other mixtures by their median
 implied $R^2$ before any data are seen ($n = 100$):
 
 | Prior | $k = 1$ | $k = 3$ | $k = 10$ | $k = 30$ |
@@ -470,7 +477,8 @@ implied $R^2$ before any data are seen ($n = 100$):
 | intrinsic | .39 | .59 | .65 | .66 |
 | **flat R** | .25 | .25 | .25 | .25 |
 | **flat R-squared** ($a = 1$) | .50 | .50 | .50 | .50 |
-| **flat partial r** ($a = k/2$) | .25 | .63 | .87 | .95 |
+| **joint flat partial r** ($a = k/2$) | .25 | .63 | .87 | .95 |
+| **independent flat partial r** | .25 | to come (depends on $\Sigma$; simulated) | to come | to come |
 
 The robust and intrinsic priors also scale $g$ with $k$, and drift less than
 Zellner–Siow, but their implied $R^2$ still changes with $k$.
@@ -483,13 +491,13 @@ reference in flatcor's tests):
 | Prior | $B$ | A g-mixture? |
 |---|---|---|
 | flat R ($a = ½$) | Beta(½, (k−1)/2) | for every $k$ |
-| flat R-squared ($a = 1$) | Beta(1, $k/2 - 1$) | for $k \ge 3$; at $k = 2$, $B \equiv 1$ and it is flat partial r; at $k = 1$ no ($a > k/2$: it would need $B > 1$); there the integral over the effect itself (section 7, step 4) is the reference |
-| flat partial r ($a = k/2$) | $B \equiv 1$: $g/n \sim$ Inverse-Gamma(1, ½) for every $k$ | for every $k$ |
+| flat R-squared ($a = 1$) | Beta(1, $k/2 - 1$) | for $k \ge 3$; at $k = 2$, $B \equiv 1$ and it is joint flat partial r; at $k = 1$ no ($a > k/2$: it would need $B > 1$); there the integral over the effect itself (section 7, step 4) is the reference |
+| joint flat partial r ($a = k/2$) | $B \equiv 1$: $g/n \sim$ Inverse-Gamma(1, ½) for every $k$ | for every $k$ |
 
 At $a = k/2$ the prior is the one obtained when every correlation matrix of
 $(y, x_1 \ldots x_k)$ is equally likely, and it is rstanarm `stan_lm`'s $R^2$
 prior with η = 1. Zellner–Siow (scale 1) is exactly $R^2 \sim$ Beta($k/2$, ½)
-(its row in the table above). How the three compare:
+(its row in the table above). How the priors compare:
 [appendix B](B_relation_to_other_priors.md).
 
 ![](../figures/6_g_prior_family.png)
@@ -581,27 +589,27 @@ without the term is 1/(1 + BF₁₀).
 
 Bayarri, Berger, Forte and García-Donato (2012) list seven criteria that a
 default prior for model choice should meet. The table gives the status for
-each of the three priors. "Checked" means a numerical check in study 3b
+each of the four priors; the column for independent flat partial r is to come from the planned comparison. "Checked" means a numerical check in study 3b
 ([`R/2_studies/3b_default_criteria/`](https://github.com/dm-k1/flatcor-simulation-studies/tree/v1-results/R/2_studies/3b_default_criteria) in flatcor-simulation-studies; invariance in study 1b), with flatcor's
 Bayes factor by bridge sampling, in the settings it covers (growing $k$ up to
 90); none of the criteria is proven analytically here. **TO REFRESH:** the
 results in the table, from the full run.
 
-| # | Criterion | Meaning | Flat partial r | Flat R | Flat R-squared |
-|---|---|---|---|---|---|
-| 1 | Basic | the prior on the tested coefficients is proper, and not arbitrarily vague | **met**, by construction | **met** | **met** |
-| 2 | Model selection consistency | the true model's posterior probability goes to 1 as $n$ grows | checked (3b.3–3b.6, 3b.8–3b.9): expected null rate $\tfrac q2 \log n$ in every case. **TO REFRESH:** slopes | checked (same): expected $\tfrac12 \log n$ against the intercept-only model, $\tfrac q2 \log n$ otherwise. **TO REFRESH:** slopes | checked (same): expected $\log n$ against the intercept-only model, $\tfrac q2 \log n$ otherwise. **TO REFRESH:** slopes |
-| 3 | Information consistency | BF → ∞ as $R^2 \to 1$ | **met for $n \ge k + 3$** (derived below); checked (3b.2) | **met for $n \ge k + 3$**; checked (3b.2) | **met for $n \ge k + 3$**; checked (3b.2) |
-| 4 | Intrinsic consistency | the prior converges to a fixed proper prior as $n$ grows | checked (3b.7) | checked (3b.7) | checked (3b.7) |
-| 5 | Predictive matching | on minimal samples ($n = k + 1$) BF = 1 with the null and between models of equal size | **met** (section 7); checked (3b.1) | **met**; checked (3b.1) | **met**; checked (3b.1) |
-| 6 | Measurement invariance | units of the data do not change the answer | **met**, by construction; checked (1b) | **met**; checked (1b) | **met**; checked (1b) |
-| 7 | Group invariance | the common parameters get the right-Haar prior, and the prior respects the invariance | **met** | **met** | **met** |
+| # | Criterion | Meaning | Joint flat partial r | Independent flat partial r | Flat R | Flat R-squared |
+|---|---|---|---|---|---|---|
+| 1 | Basic | the prior on the tested coefficients is proper, and not arbitrarily vague | **met**, by construction | to come (planned comparison) | **met** | **met** |
+| 2 | Model selection consistency | the true model's posterior probability goes to 1 as $n$ grows | checked (3b.3–3b.6, 3b.8–3b.9): expected null rate $\tfrac q2 \log n$ in every case. **TO REFRESH:** slopes | to come (planned comparison) | checked (same): expected $\tfrac12 \log n$ against the intercept-only model, $\tfrac q2 \log n$ otherwise. **TO REFRESH:** slopes | checked (same): expected $\log n$ against the intercept-only model, $\tfrac q2 \log n$ otherwise. **TO REFRESH:** slopes |
+| 3 | Information consistency | BF → ∞ as $R^2 \to 1$ | **met for $n \ge k + 3$** (derived below); checked (3b.2) | to come (planned comparison) | **met for $n \ge k + 3$**; checked (3b.2) | **met for $n \ge k + 3$**; checked (3b.2) |
+| 4 | Intrinsic consistency | the prior converges to a fixed proper prior as $n$ grows | checked (3b.7) | to come (planned comparison) | checked (3b.7) | checked (3b.7) |
+| 5 | Predictive matching | on minimal samples ($n = k + 1$) BF = 1 with the null and between models of equal size | **met** (section 7); checked (3b.1) | to come (planned comparison) | **met**; checked (3b.1) | **met**; checked (3b.1) |
+| 6 | Measurement invariance | units of the data do not change the answer | **met**, by construction; checked (1b) | to come (planned comparison) | **met**; checked (1b) | **met**; checked (1b) |
+| 7 | Group invariance | the common parameters get the right-Haar prior, and the prior respects the invariance | **met** | to come (planned comparison) | **met** | **met** |
 
-Dimensional matching follows from predictive matching for all three priors:
+Dimensional matching follows from predictive matching for the three priors of the family:
 the Bayes factor depends only on $R^2$, $n$ and $k$, and $R^2 = 1$ for every
 model at $n = k + 1$. Group invariance holds because
 $p(\alpha, \sigma) \propto 1/\sigma$ and $\beta$ is scaled by $\sigma$ in all
-three.
+three (for the independent prior, $b_j$ is also scaled by $\sigma$).
 
 The boundary $n \ge k + 3$ for information consistency follows from the tail
 of the hyperprior. As $R^2 \to 1$, the g-prior Bayes factor of section 8 tends

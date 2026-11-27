@@ -6,8 +6,8 @@ priority. Each entry says why it matters here and what to look for. Status:
 citations were checked against the publisher or a library record.
 
 What the project now claims (see [appendix B](../appendix/B_relation_to_other_priors.md),
-"What is new here, and what is not"): the three priors are one family,
-$R^2 \sim$ Beta($a$, 1) with a uniform direction, computed with one Stan
+"What is new here, and what is not"): three of the four priors (joint flat partial r, flat R, flat R-squared) are one family,
+$R^2 \sim$ Beta($a$, 1) with a uniform direction; the fourth, independent flat partial r, is outside it; all are computed with one Stan
 model and validated side by side in the same way, and each works correctly
 as a Bayesian prior (the validation, studies 1a to 3b). What the results add beyond
 that is **TO REFRESH** after the full run. The earlier claims about the
@@ -22,7 +22,7 @@ on them are kept in section 4, for the later behaviour study.
 |---|---|---|---|
 | 1 | Li, Y., & Clyde, M. A. (2018). Mixtures of *g*-priors in generalized linear models. *Journal of the American Statistical Association*, *113*(524), 1828–1845. https://doi.org/10.1080/01621459.2018.1469992 | The tCCH family: whether flat R's hyperprior (a ₁F₁ in −*n*/(2*g*)) is or is not a member. The docs only say it was not found to be one. | not read |
 | 2 | Liang, F., Paulo, R., Molina, G., Clyde, M. A., & Berger, J. O. (2008). Mixtures of *g* priors for Bayesian variable selection. *Journal of the American Statistical Association*, *103*(481), 410–423. | The *g*-prior mixtures the three priors belong to, Zellner–Siow, and information consistency. Look for: their conditions for information consistency (compare with *n* ≥ *k* + 3 here) and model-selection consistency. | not read |
-| 3 | Gabry, J., & Goodrich, B. Estimating regularized linear models with rstanarm (`stan_lm` vignette). https://mc-stan.org/rstanarm/articles/lm.html | That flat partial r is `stan_lm` with η = 1, and how they derive *R*² ~ Beta(*K*/2, η). | not read |
+| 3 | Gabry, J., & Goodrich, B. Estimating regularized linear models with rstanarm (`stan_lm` vignette). https://mc-stan.org/rstanarm/articles/lm.html | That joint flat partial r is `stan_lm` with η = 1, and how they derive *R*² ~ Beta(*K*/2, η). | not read |
 | 4 | Zhang, Y. D., Naughton, B. P., Bondell, H. D., & Reich, B. J. (2022). Bayesian regression using a prior on the model fit: The R2-D2 shrinkage prior. *Journal of the American Statistical Association*, *117*(538), 862–874. https://doi.org/10.1080/01621459.2020.1825449 | The comparison with R2-D2 in appendix B. | not read |
 | 5 | Rouder, J. N., & Morey, R. D. (2012). Default Bayes factors for model selection in regression. *Multivariate Behavioral Research*, *47*(6), 877–903. https://doi.org/10.1080/00273171.2012.734737 | The source of the JZS regression default in BayesFactor and JASP, a reference method in studies 2b and 3b. Look for: how their Bayes factor is computed (`integrate()` over *g*), and its stated precision. | not read |
 

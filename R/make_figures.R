@@ -1,11 +1,11 @@
 ## =====================================================================
 ##  Figures 1 and 2 of docs/1_why_a_choice.md, and the checks printed for it
-##  and for appendix B (figures 3-6, for the three priors and the
+##  and for appendix B (figures 3-6, for the priors and the
 ##  derivations, are made by R/make_figures_from_validation.R)
 ##  Every figure is a simulation compared with a formula, so each claim in
-##  the docs can be checked by running this file. The three priors keep the
-##  colours of the motivating simulation: flat partial r blue, flat R orange, flat
-##  R-squared green.
+##  the docs can be checked by running this file. The three priors of the family keep the
+##  colours of the motivating simulation: joint flat partial r blue, flat R orange, flat
+##  R-squared green. Independent flat partial r is not drawn here.
 ##  Run from the project folder: Rscript R/make_figures.R
 ## =====================================================================
 library(ggplot2)
@@ -20,9 +20,9 @@ save_doc_figure <- function(figure, name, width = 8, height = 4.5) {
   invisible(figure)
 }
 theme_set(theme_minimal(base_size = 12))
-prior_colours <- c(`flat partial r` = "#0072B2", `flat R` = "#D55E00", `flat R-squared` = "#009E73")
+prior_colours <- c(`joint flat partial r` = "#0072B2", `flat R` = "#D55E00", `flat R-squared` = "#009E73")
 prior_names <- c(
-  `flat partial r` = "flat_partial_r",
+  `joint flat partial r` = "joint_partial_r",
   `flat R` = "flat_r",
   `flat R-squared` = "flat_r_squared"
 )
@@ -33,7 +33,7 @@ number_of_draws <- 200000
 ## ---- 1. One predictor: flat on r, seen on the effect-size scale ---------
 ## r flat from -1 to 1. The effect in noise units is f = r / sqrt(1 - r^2)
 ## (Cohen's f with a sign). Formula: 0.5 * (1 + f^2)^(-3/2). With one
-## predictor flat partial r and flat R are both this prior; flat R-squared
+## predictor joint flat partial r and flat R are both this prior; flat R-squared
 ## (r^2 flat) is the curve |f| / (1 + f^2)^2, which is zero at f = 0.
 correlation_draws <- runif(number_of_draws, min = -1, max = 1)
 signed_f_draws <- correlation_draws / sqrt(1 - correlation_draws^2)
@@ -84,7 +84,7 @@ save_doc_figure(
 ## predictors). Points: the median of draws from each prior's recipe
 ## (draw_coefficients_from_prior()); lines: the formula, the median of
 ## Beta(a, 1), 0.5^(1/a).
-##  - flat partial r: a = k/2, the claim grows with k
+##  - joint flat partial r: a = k/2, the claim grows with k
 ##  - flat R: a = 1/2, and flat R-squared: a = 1, the same claim for every k
 ##  - JZS default (reference): Zellner-Siow, f^2 = scale^2 * chi2_k / chi2_1
 numbers_of_predictors <- c(1, 2, 3, 5, 10, 20, 30)
@@ -119,7 +119,7 @@ save_doc_figure(
     labs(
       x = "number of predictors (k)", y = "median implied R-squared, before any data",
       colour = NULL,
-      title = "Flat partial r claims more explained variance with every predictor",
+      title = "Joint flat partial r claims more explained variance with every predictor",
       subtitle = paste(
         "flat R and flat R-squared keep the same claim for every k;",
         "points: draws, lines: Beta(a, 1)"

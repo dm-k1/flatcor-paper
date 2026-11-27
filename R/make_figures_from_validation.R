@@ -1,11 +1,11 @@
 ## =====================================================================
-##  Figures 3-6, for docs/2_the_three_priors.md and docs/appendix/A_derivations.md
+##  Figures 3-6, for docs/2_the_four_priors.md and docs/appendix/A_derivations.md
 ##  (figures 1 and 2, for part 1, are made by R/make_figures.R). Moved here from
 ##  flatcor-validation; the temporary name stays until the two scripts are merged.
 ##  Every figure is a simulation compared with a formula, so each claim in
-##  the docs can be checked by running this file. The three priors keep the
-##  colours of the motivating simulation: flat partial r blue, flat R orange, flat
-##  R-squared green.
+##  the docs can be checked by running this file. The three priors of the family keep the
+##  colours of the motivating simulation: joint flat partial r blue, flat R orange, flat
+##  R-squared green. Independent flat partial r is not drawn here.
 ##  Run from the project folder: Rscript R/make_figures_from_validation.R
 ## =====================================================================
 library(ggplot2)
@@ -20,9 +20,9 @@ save_doc_figure <- function(figure, name, width = 8, height = 4.5) {
   invisible(figure)
 }
 theme_set(theme_minimal(base_size = 12))
-prior_colours <- c(`flat partial r` = "#0072B2", `flat R` = "#D55E00", `flat R-squared` = "#009E73")
+prior_colours <- c(`joint flat partial r` = "#0072B2", `flat R` = "#D55E00", `flat R-squared` = "#009E73")
 prior_names <- c(
-  `flat partial r` = "flat_partial_r",
+  `joint flat partial r` = "joint_partial_r",
   `flat R` = "flat_r",
   `flat R-squared` = "flat_r_squared"
 )
@@ -32,7 +32,7 @@ number_of_draws <- 200000
 
 ## ---- 3. What follows: one predictor's partial correlation as k grows -----
 ## Nobody assumed small effects; under flat R and flat R-squared it follows
-## from a fixed total, split evenly. Under flat partial r it stays flat.
+## from a fixed total, split evenly. Under joint flat partial r it stays flat.
 partial_correlation_of_first <- function(coefficients) {
   ## uncorrelated predictors, noise 1: the partial correlation of x1 is
   ## b1 / sqrt(b1^2 + 1)
@@ -63,7 +63,7 @@ save_doc_figure(
     scale_fill_manual(values = prior_colours, guide = "none") +
     labs(
       x = "partial correlation of x1", y = "prior density",
-      title = "One predictor's partial correlation: flat for every k only under flat partial r",
+      title = "One predictor's partial correlation: flat for every k only under joint flat partial r",
       subtitle = paste(
         "flat R and flat R-squared keep the total fixed,",
         "so a predictor that shares gets a peak at zero"
@@ -102,7 +102,7 @@ factor_curves$factor <- factor(factor_curves$factor, levels = unique(factor_curv
 save_doc_figure(
   ggplot(factor_curves, aes(f, value, colour = k, linetype = k)) +
     geom_line(linewidth = 1) +
-    ## k in greys, so the colours stay reserved for the three priors
+    ## k in greys, so the colours stay reserved for the three priors of the family
     scale_colour_manual(values = c(`k = 1` = "grey65", `k = 2` = "grey35", `k = 3` = "black")) +
     scale_linetype_manual(values = c(`k = 1` = "solid", `k = 2` = "dashed", `k = 3` = "solid")) +
     facet_wrap(~factor, scales = "free_y") +
@@ -155,10 +155,10 @@ save_doc_figure(
 )
 
 
-## ---- 6. The three priors among the mixtures of g-priors ------------------
+## ---- 6. The three priors of the family among the mixtures of g-priors ------------------
 ## Under a g-prior, f^2 = (g / n) * chi2_k. R-squared ~ Beta(a, 1) is the
 ## mixture with g / n = B * W, B ~ Beta(a, k/2 - a), W ~ Inverse-Gamma(1, 1/2),
-## for a <= k/2: flat R (a = 1/2), flat partial r (a = k/2, B = 1) and flat
+## for a <= k/2: flat R (a = 1/2), joint flat partial r (a = k/2, B = 1) and flat
 ## R-squared (a = 1, k >= 2; with one predictor it is not a g-mixture).
 ## Implied median R-squared before any data, as k grows (n = 100).
 n_for_g <- 100
@@ -174,7 +174,7 @@ g_over_n_draws <- list(
     (lower / runif(g_draws)^2 - 1) / n_for_g
   },
   `intrinsic` = function(k) (1 / (k + 1)) / rbeta(g_draws, 0.5, 0.5),
-  `flat partial r` = function(k) 1 / (2 * rexp(g_draws)),
+  `joint flat partial r` = function(k) 1 / (2 * rexp(g_draws)),
   `flat R` = function(k) {
     (if (k == 1) rep(1, g_draws) else rbeta(g_draws, 0.5, (k - 1) / 2)) / (2 * rexp(g_draws))
   },

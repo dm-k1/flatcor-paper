@@ -1,19 +1,27 @@
 # Appendix B. Relation to other priors
 
-The three priors in this project all put $R^2 \sim$ Beta($a$, 1) on the
+Three of the four priors in this project (joint flat partial r, flat R and
+flat R-squared) put $R^2 \sim$ Beta($a$, 1) on the
 explained variance and spread it over the predictors in a uniformly random
 direction. They belong to the same family as the JZS default (mixtures of
 Zellner *g*-priors) and sit next to rstanarm's `stan_lm`:
 
-- flat partial r ($a = k/2$) is `stan_lm`'s $R^2$ prior with η = 1;
+- joint flat partial r ($a = k/2$) is `stan_lm`'s $R^2$ prior with η = 1;
 - flat R ($a = ½$) is the only *g*-mixture whose implied $R^2$ is the same for
   every $k$ and that is Jeffreys' flat correlation for one predictor;
 - flat R-squared ($a = 1$) keeps the total flat on the $R^2$ scale.
 
+The fourth prior, independent flat partial r (`prior = "independent_partial_r"`),
+is outside this family: each partial correlation gets its own flat prior, so
+$R^2$ has no Beta shape and no closed form for $k > 1$ (it depends on the
+predictors' correlation matrix $\Sigma$). It is not a *g*-mixture of the kind
+below, and the statements in this appendix about the family, `stan_lm` and
+*g*-mixtures are not claimed for it.
+
 Keeping the implied $R^2$ constant in $k$ does not by itself single out flat
 R: $R^2 \sim$ Beta(½, $b$) is a *g*-mixture for every $k$ and every $b$
 ([appendix A](A_derivations.md), section 8). Where the
-three priors come from is described in
+priors come from is described in
 [`1_why_a_choice.md`](../1_why_a_choice.md), sections 2 and 3 (the motivating simulation).
 
 Checks are named by the study of the validation they belong to (3b.5 is
@@ -26,11 +34,11 @@ Places marked **TO REFRESH** are to be filled in from the full run.
 
 Zellner–Siow (JZS, the BayesFactor and JASP default), hyper-*g*,
 hyper-*g*/*n*, beta-prime, robust and intrinsic priors all put a prior on
-Zellner's *g*. The three priors here do too, with $g/n = B \cdot W$,
+Zellner's *g*. The three priors of the family do too, with $g/n = B \cdot W$,
 $W \sim$ Inverse-Gamma(1, ½) and $B \sim$ Beta($a$, $k/2 - a$). This gives
 Beta(½, $(k-1)/2$) for flat R, Beta(1, $k/2 - 1$) for flat R-squared
-($k \ge 3$; at $k = 2$ it equals flat partial r, and at $k = 1$ it is not a
-*g*-mixture) and $B \equiv 1$ for flat partial r
+($k \ge 3$; at $k = 2$ it equals joint flat partial r, and at $k = 1$ it is not a
+*g*-mixture) and $B \equiv 1$ for joint flat partial r
 ([appendix A](A_derivations.md), section 8). The table in
 that section shows how much $R^2$ each member expects before any data as $k$
 grows: from a median of .25 at every $k$ (flat R) and .50 at every $k$ (flat
@@ -57,25 +65,27 @@ explained variance.
 | uniform box per standardised coefficient | yes | mass sits in the corners |
 | uniform over all coefficient vectors with $R^2 \le 1$ | yes | implies $R^2 \sim$ Beta($k/2$, 1) |
 | Zellner's g-prior with fixed $g$ (e.g. $g = n$) | yes | $R^2$ rises with $k$ for fixed $g$ |
-| JZS / Zellner–Siow (BayesFactor, JASP) | yes | with scale 1, $R^2 \sim$ Beta($k/2$, ½), which rises faster with $k$ than flat partial r (median .98 against .95 at $k = 30$) |
+| JZS / Zellner–Siow (BayesFactor, JASP) | yes | with scale 1, $R^2 \sim$ Beta($k/2$, ½), which rises faster with $k$ than joint flat partial r (median .98 against .95 at $k = 30$) |
 | spike-and-slab with a fixed slab | yes | with the number of included predictors |
-| independent flat partial correlations, combined | yes, strongly | $1 - R^2$ is a product of one factor per predictor |
-| rstanarm `stan_lm`, and **flat partial r** (η = 1) | yes, by design | $R^2 \sim$ Beta($k/2$, η); η = 1 is "every correlation matrix equally likely" (next section) |
+| **independent flat partial r** (`independent_partial_r`) | yes, strongly | each effect is flat on its own, so each brings its own expected share; $R^2$ depends on $\Sigma$ and nothing keeps the total in check as $k$ grows |
+| rstanarm `stan_lm`, and **joint flat partial r** (η = 1) | yes, by design | $R^2 \sim$ Beta($k/2$, η); η = 1 is "every correlation matrix equally likely" (next section) |
 | hyper-g (Liang et al., 2008), Maruyama & George (2011) | partly | prior on the shrinkage $g/(1+g)$ |
 | regularised horseshoe | no | global scale tied to the expected number of relevant predictors |
 | R2-D2 (Zhang et al., 2022), R2D2M2 (Aguilar & Bürkner, 2023) | no | fixed prior on $R^2$, Dirichlet split |
 | **flat R** | no | flat on $R$ for every $k$, even split |
 | **flat R-squared** | no | flat on $R^2$ for every $k$, even split |
 
-## Three extensions: flat on the correlations, on R, or on R²
+## Four extensions: flat on the correlations (two ways), on R, or on R²
 
 With one predictor, Jeffreys' flat correlation is the starting point. Valid
-correlation matrices allow three ways to extend it to $k$ predictors (the
-motivating simulation), and they differ in one claim:
+correlation matrices allow four ways to extend it to $k$ predictors (the
+motivating simulation, and for the independent prior flatcor's simulation), and
+they differ in one claim:
 
 | | what is flat | implied $R^2$ | median $R^2$, $k$ = 1 / 3 / 10 / 30 | Jeffreys at $k = 1$? |
 |---|---|---|---|---|
-| **flat partial r** | every correlation matrix of $(y, x_1 \ldots x_k)$ | Beta($k/2$, 1) | .25 / .63 / .87 / .95 | yes |
+| **joint flat partial r** | every correlation matrix of $(y, x_1 \ldots x_k)$ | Beta($k/2$, 1) | .25 / .63 / .87 / .95 | yes |
+| **independent flat partial r** | each partial correlation on its own, not linked to the others | no closed form for $k > 1$ (depends on $\Sigma$); simulated | to come (planned comparison) | yes |
 | **flat R** | the total $R$, whatever $k$ is | Beta(½, 1) | .25 / .25 / .25 / .25 | yes |
 | **flat R-squared** | the total $R^2$, whatever $k$ is | Beta(1, 1) | .50 / .50 / .50 / .50 | no: $r$ has density $\lvert r\rvert$ |
 
@@ -89,16 +99,16 @@ motivating simulation), and they differ in one claim:
 - **It is rstanarm's `stan_lm` prior.** `stan_lm` uses exactly this
   construction: $\sqrt{R^2}$ times a uniformly random direction in
   orthogonalised predictor coordinates (its QR step), with
-  $R^2 \sim$ Beta($k/2$, η) (Gabry & Goodrich, rstanarm vignette). All three
-  priors here share that construction with `stan_lm` and differ only in the
+  $R^2 \sim$ Beta($k/2$, η) (Gabry & Goodrich, rstanarm vignette). The three
+  priors of the family share that construction with `stan_lm` and differ only in the
   prior on $R^2$. `stan_lm` has no default η: the user states where $R^2$ is
   expected and η follows from it, and the rstanarm documentation does not
   recommend η = 1 or use it for Bayes factors. Why η = 1 is the natural choice
   is the subject of the subsection "Why η = 1" below. In this package the
-  prior is `prior = "flat_partial_r"` in every function.
+  prior is `prior = "joint_partial_r"` in every function.
 - **Consistency between model sizes forces the same growth.** As a
   *g*-mixture (section 8 of [appendix A](A_derivations.md))
-  flat partial r has $B \equiv 1$: a fixed hyperprior $g/n \sim$
+  joint flat partial r has $B \equiv 1$: a fixed hyperprior $g/n \sim$
   Inverse-Gamma(1, ½), so the prior is the same scale mixture of normals for
   every $k$, and models of different sizes agree with each other. Flat R gives
   this up to keep the total fixed.
@@ -168,9 +178,9 @@ with the correlations of an inverse-Wishart with $k + 2$ degrees of freedom
 (Barnard et al., 2000), and gives the same Beta($k/2$, 1) by simulation
 (`R/make_figures.R`).
 
-This is the $R^2$ prior of flat partial r. The share per predictor,
+This is the $R^2$ prior of joint flat partial r. The share per predictor,
 Beta(½, $(k-1)/2$) for every member of the family, is a separate result found
-in the same way ([`2_the_three_priors.md`](../2_the_three_priors.md), "The share per predictor").
+in the same way ([`2_the_four_priors.md`](../2_the_four_priors.md), "The share per predictor").
 
 ### Why η = 1
 
@@ -215,7 +225,7 @@ models with and without it, each with its own prior.
 
 Which extension describes real research better is partly an empirical
 question: how fast explained variance grows with the number of predictors in
-published regressions. Flat partial r predicts a median $R^2$ of .76 with 5
+published regressions. Joint flat partial r predicts a median $R^2$ of .76 with 5
 predictors and .84 with 8; flat R predicts .25 and flat R-squared .50 at any
 number of predictors.
 
@@ -228,12 +238,12 @@ does not start from Jeffreys' correlation (the motivating simulation, R-squared 
 ## The conditional Lindley paradox
 
 Priors with one scale shared by all coefficients (Zellner–Siow, hyper-*g*,
-and all three priors here) let large coefficients push the test of a small
+and all four priors here) let large coefficients push the test of a small
 one towards "no effect" (Som, Hans & MacEachern, 2016): the test of a term,
 the models with and without it, depends on what the other predictors explain
 ([appendix A](A_derivations.md), section 10). Their remedy, block hyper-*g*
 priors, gives groups of coefficients their own scale. How much this matters
-for the three priors in practice is for the later study of how they behave
+for the four priors in practice is for the later study of how they behave
 in use.
 
 ## How flat R differs from R2-D2
@@ -314,12 +324,12 @@ psychology, Pramanik and Johnson (2024) argue for the same reason that default
 tests confirm true nulls too slowly, and Datta and Johnson (2026) build the
 non-local version for partial correlations.
 
-Within the local priors the three branches sit at different points on this
+Within the local priors the three branches of the family sit at different points on this
 scale. A model with $k$ predictors under a standard local prior such as a
-fixed *g*-prior reaches the rate $n^{k/2}$; flat partial r matches it
+fixed *g*-prior reaches the rate $n^{k/2}$; joint flat partial r matches it
 ($a = k/2$), while flat R ($a = ½$) and flat R-squared ($a = 1$) stay at the
 rate of a single parameter whatever $k$ is. How this shows in the test of one
-coefficient is for the later behaviour study. Flat partial r is as fast as a local
+coefficient is for the later behaviour study. Joint flat partial r is as fast as a local
 prior can be without choosing an effect size; a non-local prior would be
 faster, at the cost of that choice.
 
@@ -331,7 +341,7 @@ reading before anything is written up.
 
 The following points are not new, and are cited as such:
 
-- **Flat partial r as a joint prior.** It is LKJ(1), uniform over correlation
+- **Joint flat partial r as a joint prior.** It is LKJ(1), uniform over correlation
   matrices (Lewandowski et al., 2009), and `stan_lm`'s $R^2 \sim$
   Beta($k/2$, 1) (Gabry & Goodrich). That each partial correlation given all
   the others is then flat follows from the vine construction.
@@ -345,13 +355,15 @@ The following points are not new, and are cited as such:
 
 The following points were not found in the literature searched:
 
-- **The three priors as one family**, $R^2 \sim$ Beta($a$, 1) with
+- **Three of the priors as one family**, $R^2 \sim$ Beta($a$, 1) with
   $a = k/2$, ½ or 1, computed with one Stan model (the Bayes factor by
   bridge sampling) and validated side by side in the same way, on the
-  Bayarri et al. criteria among others.
+  Bayarri et al. criteria among others. The fourth, independent flat partial r,
+  is computed with the same Stan model and bridge sampling but is outside the
+  family; what its comparison adds is to come.
 - **TO REFRESH** after the full run and the later behaviour study: what the
   results add that was not found in the literature. The earlier claims about
-  the conditional test (that under flat partial r it is the Bayes factor of
+  the conditional test (that under joint flat partial r it is the Bayes factor of
   one joint model, and that under flat R and flat R-squared its drift with $k$
   moves the threshold and not the ranking) went with that test in flatcor
   2.0.0; they are in the git history (commit 980741f).
@@ -375,11 +387,11 @@ the inclusion probabilities of unimportant covariates (Dellaportas et al.,
 ## Closest relatives
 
 - Jeffreys' flat prior on a correlation, and the work of Ly, Verhagen and
-  Wagenmakers on Jeffreys' default tests: flat R and flat partial r reduce to
+  Wagenmakers on Jeffreys' default tests: flat R and joint flat partial r reduce to
   this prior with one predictor.
 - Kucharský, Wagenmakers, van den Bergh and Ly (2026), *TEST*: the exact Bayes
   factor for one partial correlation with a stretched-beta prior. With α = 1
-  its prior is flat partial r's prior on one partial correlation; flatcor
+  its prior is joint flat partial r's prior on one partial correlation; flatcor
   tests a coefficient by comparing models instead. Flat R puts the same kind
   of prior on the total instead of on each partial correlation.
 - rstanarm `stan_lm` (Gabry & Goodrich): the same construction with

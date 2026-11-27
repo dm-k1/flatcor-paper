@@ -20,12 +20,10 @@ save_doc_figure <- function(figure, name, width = 8, height = 4.5) {
   invisible(figure)
 }
 theme_set(theme_minimal(base_size = 12))
-prior_colours <- c(`joint flat partial r` = "#0072B2", `flat R` = "#D55E00", `flat R-squared` = "#009E73")
-prior_names <- c(
-  `joint flat partial r` = "joint_partial_r",
-  `flat R` = "flat_r",
-  `flat R-squared` = "flat_r_squared"
-)
+## labels come from the package; the three priors of the family, in this order
+family_labels <- flatcor::prior_labels()[c("joint_partial_r", "flat_r", "flat_r_squared")]
+prior_names <- setNames(names(family_labels), unname(family_labels)) # label -> prior id
+prior_colours <- setNames(c("#0072B2", "#D55E00", "#009E73"), unname(family_labels))
 set.seed(2026)
 number_of_draws <- 200000
 

@@ -158,7 +158,7 @@ $$
 
 For $k = 1$, factors 1 and 2 together give $\tfrac12 (1+f^2)^{-3/2}$ for flat
 R and joint flat partial r. This is the flat-correlation prior on the effect-size
-scale (figure 1 in `1_why_a_choice.md`, in the paper repository Objective-bayes), a $t$ distribution with 2 degrees
+scale (figure 1 in `1_why_a_choice.md`, in the paper repository flatcor-paper), a $t$ distribution with 2 degrees
 of freedom and scale $1/\sqrt2$ on $\beta/\sigma$. For flat R-squared they give
 $|f|(1+f^2)^{-2}$.
 

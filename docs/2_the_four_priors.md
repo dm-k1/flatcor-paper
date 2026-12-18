@@ -57,15 +57,14 @@ flat partial r is described after the table):
 
 | Prior | `prior =` | $a$ | At $k = 1$ | Per coefficient | Where it is derived |
 |---|---|---|---|---|---|
-| joint flat partial r | `"joint_partial_r"` | $k/2$ | Jeffreys | flat partial correlation, any $k$ | [appendix B](appendix/B_relation_to_other_priors.md), "How Beta(k/2, 1) was found" |
+| joint flat partial r | `"joint_partial_r"` | $k/2$ | Jeffreys | flat partial correlation, any $k$ | [appendix C](appendix/C_how_the_family_was_found.md) |
 | independent flat partial r | `"independent_partial_r"` | none (not a Beta shape) | same prior as joint flat partial r (and flat R) | flat partial correlation, any $k$, each on its own | below, "Independent flat partial r" |
 | flat R | `"flat_r"` | ½ | Jeffreys | share ~ Beta(½, (k−1)/2) of the total | "The share per predictor" below |
 | flat R-squared | `"flat_r_squared"` | 1 | flat on $r^2$, not on $r$ | share ~ Beta(½, (k−1)/2) of the total | [appendix A](appendix/A_derivations.md), section 2 |
 
 The default prior is **joint flat partial r**; a function that uses it because no
 prior was given says so once per session, and `prior =` selects the others.
-**TO REFRESH:** why joint flat partial r is the default, and its costs, from the
-results of the validation. Flat R and flat R-squared remain available.
+Why this one, and what it costs, is under "What the validation found" below.
 
 Joint flat partial r is the $R^2$ prior of rstanarm's `stan_lm` with η = 1. The
 three priors of the family are mixtures of Zellner g-priors, the family of the JZS default, for the
@@ -108,7 +107,7 @@ comes from the same Stan model and bridge sampling as the others
 Because it is not a Beta($a$, 1) shape with a uniform direction, the sections
 below on the share per predictor and on the amount of prior mass near zero
 describe the three priors of the family. The numbers for the independent prior
-come from the planned comparison.
+come from the next full run of the validation.
 
 ---
 
@@ -187,9 +186,9 @@ rather than left for the reader to find:
 | ----------------------------------------------------------------- | ---------------------------------------------- | --- | ------------------- | ------------------ |
 | $E[R^2]$                                                        | $k/(k+2)$: 1/3, 3/5, 5/6 at $k$ = 1, 3, 10 | no closed form for $k > 1$ (depends on $\Sigma$); simulated | 1/3                 | 1/2                |
 | median $R^2$                                                    | $0.5^{2/k}$: .25, .63, .87                | no closed form for $k > 1$ (depends on $\Sigma$); simulated | .25                | .50               |
-| expected explained variance per predictor, $E[\text{share} \times R^2]$ | $1/(k+2)$                                    | to come (planned comparison) | $1/(3k)$          | $1/(2k)$         |
+| expected explained variance per predictor, $E[\text{share} \times R^2]$ | $1/(k+2)$                                    | not computed yet | $1/(3k)$          | $1/(2k)$         |
 | one coefficient's prior                                           | flat partial correlation, any $k$            | flat partial correlation, any $k$, each on its own | narrows with $k$  | narrows with $k$ |
-| evidence for the null against the intercept-only model grows like | $\tfrac k2 \log n$                           | to come (planned comparison) | $\tfrac12 \log n$ | $\log n$         |
+| evidence for the null against the intercept-only model grows like | $\tfrac k2 \log n$                           | expected $\tfrac k2 \log n$; not in the full run yet | $\tfrac12 \log n$ | $\log n$         |
 
 - Under flat R and flat R-squared, adding predictors does not add explained
   variance to the prior. This acts as a built-in correction for testing many
@@ -202,14 +201,47 @@ rather than left for the reader to find:
   partial r ([`1_why_a_choice.md`](1_why_a_choice.md), section 3).
 - The amount of prior mass near zero sets the rate in the last row:
   $P(R^2 < 1/n) \approx n^{-a}$ for $R^2 \sim$ Beta($a$, 1). The independent
-  prior has no such $a$; its rate comes from the planned comparison. Validation
+  prior has no such $a$; its rate is measured in the next full run. Validation
   study 3b measures this rate as the slope of the evidence against $\log n$
   (3b.3 to 3b.5).
 
-No branch has every property. The validation
-([`validation.ipynb`](https://github.com/dm-k1/flatcor-simulation-studies/blob/v1-results/validation.ipynb)) checks that each works correctly
+No branch has every property. The validation checks that each works correctly
 as a Bayesian prior; how the trade-offs play out in use is a later study.
-**TO REFRESH:** the recommendation with its costs, from the results.
+
+---
+
+## What the validation found
+
+From the full run on flatcor 2
+([results](https://github.com/dm-k1/flatcor-simulation-studies/tree/main/project_1_validation/results), 21 November 2026). It covers the three priors of the
+family; **independent flat partial r is not in it yet**, so nothing below says
+anything about that prior.
+
+| | Joint flat partial r (default) | Flat R | Flat R-squared |
+|---|---|---|---|
+| evidence for a true null: median Bayes factor for the null, 90 null predictors, $n = 360$ (3b, growing $k$) | $e^{72}$ | 4 | 17 |
+| evidence for one small real effect: median log Bayes factor at $n$ = 200 / 1,000 (3b.6) | 0.4 / 8.2 | 1.1 / 9.0 | 1.3 / 9.3 |
+| estimate of one coefficient with true slope 0.2: mean bias, and the largest (2b) | −6%, −14% | −25%, −59% | −17%, −48% |
+| coverage of its 95% intervals: lowest and mean (2b) | .94, .95 | .81, .92 | .88, .94 |
+| predicting new data: excess error relative to least squares, mean (2b) | 0.90 | 0.82 | 0.82 |
+
+The means in 2b are over the 16 settings of that study, equally weighted.
+
+Joint flat partial r is the default because it gives the clearest evidence for
+a true null and estimates a single coefficient with the least bias. In that
+first row it is close to the Zellner–Siow prior ($e^{74}$). It has two costs:
+for one small real effect its Bayes factor is lower than that of flat R and
+flat R-squared at every $n$ tested (200, 1,000 and 5,000), and it predicts new
+data less well, most of all when $n$ is small for the number of predictors
+(10 predictors, $n = 50$: 0.76, against 0.39 and 0.42).
+
+**Recommendation (provisional).** Use joint flat partial r to test whether a
+set of predictors matters and to estimate their coefficients: it can confirm a
+null, and a coefficient's prior does not depend on what else is in the model.
+Use flat R or flat R-squared when the aim is prediction with many predictors
+and few observations, where their shrinkage helps, and not to confirm that
+many predictors are null. The recommendation is final only after the study of
+how the priors behave in use, for the reasons below.
 
 ---
 

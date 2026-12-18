@@ -32,7 +32,7 @@ default, but its width was not chosen: it follows from the bounds of $r$. The
 JZS default (grey in the figure) puts more weight on small effects, which is
 its built-in expectation.
 
-![](figures/1_one_predictor.png)
+![](figures/one_predictor.png)
 
 This is the one premise of the project: the correlation is the scale on which
 an effect is flat. A flat prior on $r$ and a flat prior on $r^2$ are
@@ -189,7 +189,7 @@ candidate: every effect stays flat, as under joint flat partial r, but nothing
 links the effects, so $R^2$ is not held back. It is one of the four priors
 flatcor offers (`independent_partial_r`):
 
-![](figures/2_drift.png)
+![](figures/total_against_k.png)
 
 | Prior                                                              | median implied $R^2$, $k = 1$ | $k = 10$ | $k = 30$ |
 | ------------------------------------------------------------------ | --------------------------------- | ---------- | ---------- |

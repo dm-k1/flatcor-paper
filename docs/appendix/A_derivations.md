@@ -162,7 +162,7 @@ scale (figure 1 in `1_why_a_choice.md`, in the paper repository flatcor-paper), 
 of freedom and scale $1/\sqrt2$ on $\beta/\sigma$. For flat R-squared they give
 $|f|(1+f^2)^{-2}$.
 
-![](../figures/4_three_factors.png)
+![](../figures/three_factors.png)
 
 The density has a peak at $\beta = 0$ for flat R with $k \ge 2$ and for flat
 R-squared with $k \ge 3$, and none for joint flat partial r. For $k \ge 2$ the
@@ -212,7 +212,7 @@ and scales it to length $f$ in the units of the data (factor 3). Counting those
 draws in small squares reproduces the density of the formula (figure below;
 the predictors are correlated, so factor 3 is tested too).
 
-![](../figures/5_formula_vs_draws.png)
+![](../figures/formula_vs_draws.png)
 
 ---
 
@@ -500,7 +500,7 @@ prior with η = 1. Zellner–Siow (scale 1) is exactly $R^2 \sim$ Beta($k/2$, ½
 (its row in the table above). How the priors compare:
 [appendix B](B_relation_to_other_priors.md).
 
-![](../figures/6_g_prior_family.png)
+![](../figures/g_prior_family.png)
 
 ---
 

@@ -139,7 +139,7 @@ The prior on the total and the even split together fix what one predictor
 gets. It is a consequence, not an extra assumption: a single predictor gets the
 whole total, and with others it gets a random part of it, on average $1/k$.
 
-![](figures/3_share_per_predictor.png)
+![](figures/share_per_predictor.png)
 
 The size of that part follows a Beta(½, (k−1)/2) distribution for every
 branch. This was found by simulating, then deriving, then checking:
@@ -158,7 +158,7 @@ branch. This was found by simulating, then deriving, then checking:
    \text{share} \sim \mathrm{Beta}\!\left(\tfrac12, \tfrac{k-1}{2}\right),
    \qquad E[\text{share}] = \frac{1/2}{1/2 + (k-1)/2} = \frac1k .
    $$
-3. **Check** (printed by `R/make_figures_from_validation.R`). With 40,000
+3. **Check** (printed by `R/make_figures.R`). With 40,000
    directions per $k$, the KS distance to that Beta distribution is
    .003–.006, and the mean share is .499, .330, .200 and .101 for $k$ = 2, 3,
    5 and 10. For $k = 1$ the share is 1: the predictor gets the whole total.

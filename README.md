@@ -24,8 +24,7 @@ recommendation.
 | Script | What it makes |
 |---|---|
 | `R/motivating_simulation.R`, `R/helpers.R` | The motivating simulation (random correlation matrices; no Stan needed) |
-| `R/make_figures.R` | Figures 1 and 2 of part 1, and the checks printed for part 1 and appendix B |
-| `R/make_figures_from_validation.R` | Figures 3-6 of part 2 and appendix A, and their checks (temporary name, to be merged with `make_figures.R`) |
+| `R/make_figures.R` | The other figures of parts 1 and 2 and appendix A, and the checks printed for the documents |
 
 The figures go to `docs/figures/`. The scripts need
 [flatcor](https://github.com/dm-k1/flatcor)

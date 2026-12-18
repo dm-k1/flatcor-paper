@@ -28,7 +28,65 @@ Checks are named by the study of the validation they belong to (3b.5 is
 study 3b, item 5; [`validation_tests.md`](https://github.com/dm-k1/flatcor-simulation-studies/blob/v1-results/docs/validation_tests.md) gives each study's design),
 or by their name in the motivating simulation (M0 to M4,
 [`R/motivating_simulation.R`](../../R/motivating_simulation.R)).
-Places marked **TO REFRESH** are to be filled in from the full run.
+
+## What is new here, and what is not
+
+This section is based on literature searches of November and December 2026. They are not a
+systematic review, and not every paper cited here has been read in full yet.
+
+The following points are not new, and are cited as such:
+
+- **Three of the priors as one family.** Zhang et al. (2022, section 3.1) put
+  $R^2 \sim$ Beta($a$, $b$) on the explained variance, with the coefficients
+  uniform on the ellipsoid $\beta^\top X^\top X \beta = n R^2 \sigma^2 / (1 - R^2)$.
+  With $b = 1$ and $a = k/2$, ½ or 1 this is joint flat partial r, flat R and
+  flat R-squared; like flatcor, they use the sample covariance of the
+  predictors. They give the density (Proposition 1), the *g*-mixture
+  (Proposition 2) and a Gibbs sampler, and note that $a = k/2$, $b = ½$ is
+  Zellner–Siow. They do not single out or compare these three cases, and
+  report no Bayes factors: their simulations score estimation and the ranking
+  of predictors, with $b = ½$.
+- **A uniform direction with a flat prior on $R^2$.** Goodrich, Gabry and
+  Gelman (2016), an unpublished draft on the `stan_lm` prior, use a uniformly
+  random direction for the correlations, call the uniform prior on $R^2$
+  (flat R-squared here) the uninformative choice, and go on with
+  $R^2 \sim$ Beta($k/2$, η). They illustrate it on one data set and compare no priors
+  on $R^2$.
+- **Joint flat partial r as a joint prior.** It is LKJ(1), uniform over correlation
+  matrices (Lewandowski et al., 2009), and `stan_lm`'s $R^2 \sim$
+  Beta($k/2$, 1) (Gabry & Goodrich). That each partial correlation given all
+  the others is then flat follows from the vine construction.
+- **A shared scale pushing small coefficients towards zero.** This is the
+  conditional Lindley paradox (Som, Hans & MacEachern, 2016); block
+  *g*-priors and their Dirichlet-process mixtures (Porwal & Rodríguez, 2024)
+  are the proposed remedies.
+- **The criteria.** Bayarri et al. (2012); the information inconsistency of
+  standard priors in normal linear models is studied by Mulder, Berger, Peña
+  and Bayarri (2021).
+
+The following points were not found in the literature searched:
+
+- **The three priors compared side by side**: $a = k/2$, ½ and 1 computed with
+  one Stan model (the Bayes factor by
+  bridge sampling) and validated in the same way, on the
+  Bayarri et al. criteria among others. No study was found that maps how their
+  Bayes factors differ as $n$, $k$ and the effect size change. The fourth, independent flat partial r,
+  is computed with the same Stan model and bridge sampling but is outside the
+  family.
+
+The review of objective priors by Consonni, Fouskakis, Liseo and Ntzoufras
+(2018) has been read (its model-comparison part, sections 3.1 to 3.6). It
+does not discuss how the test of one coefficient depends on the number of
+other predictors, priors on $R^2$ or on (partial) correlations, LKJ, or
+operating characteristics such as how often true nulls are confirmed. It
+does cover three points that bear on this project: compatibility of priors
+across models; the unbalanced learning rates of local priors, with
+evidence for a true null growing only as a power of $n$ (Dawid, 2011, as cited there;
+Johnson & Rossell, 2010; see "How fast evidence for a true null grows"); and
+block hyper-*g* priors for the case where one coefficient is much larger than
+the rest (Som et al.), as well as the tendency of hyper-*g* priors to inflate
+the inclusion probabilities of unimportant covariates (Dellaportas et al.,
+2012, as cited there).
 
 ## The family: mixtures of *g*-priors
 
@@ -94,7 +152,7 @@ they differ in one claim:
   Joe, 2009; η = 1 is uniform), the squared multiple correlation of one
   variable on the others is Beta($k/2$, η). This is the form of the classical
   null distribution of the sample $R^2$, with η in place of $(n - k - 1)/2$
-  (Muirhead, 1982, Theorem 5.2.2). The next subsection
+  (Muirhead, 1982, Theorem 5.2.2). [Appendix C](C_how_the_family_was_found.md)
   describes how this was found and checked.
 - **It is rstanarm's `stan_lm` prior.** `stan_lm` uses exactly this
   construction: $\sqrt{R^2}$ times a uniformly random direction in
@@ -128,60 +186,6 @@ they differ in one claim:
   and 8, with 40,000 draws each). Flat correlations in either sense therefore
   give $a = k/2$, and only a flat total gives flat R.
 
-### How Beta($k/2$, 1) was found: simulate, derive, check
-
-The approach was to draw whole correlation matrices with no preference,
-compute the $R^2$ each one implies, and compare the spread of those values
-with the Beta distribution that a short argument predicts.
-
-1. **Make "the correlations, flat, as $k$ grows" well defined.** The $k$
-   correlations of $y$ with the predictors cannot be drawn one at a time:
-   together with the correlations among the predictors they must form a valid
-   correlation matrix, or $R^2$ can exceed 1. The whole matrix of
-   $(y, x_1 \ldots x_k)$ is therefore drawn at once, with every valid matrix
-   equally likely (LKJ with η = 1). At $k = 1$ this is a flat correlation, the
-   starting point of [`1_why_a_choice.md`](../1_why_a_choice.md), section 1.
-2. **Draw such matrices.** The LKJ algorithm does not draw the correlations
-   directly. It draws **partial correlations** (= the correlation left after
-   the earlier variables are taken out), which can be chosen independently
-   and always give a valid matrix. Each is a Beta variable on (−1, 1), and they
-   are converted back into ordinary correlations by
-   `draw_lkj_correlation_matrix()` in `R/shared/comparison_methods.R` (also
-   used by check M0 of the motivating simulation).
-3. **Compute each matrix's population $R^2$.** With $\rho$ the correlations of
-   $y$ with the predictors and $\Sigma$ the correlations among the predictors:
-
-   ```r
-   r_squared <- rho %*% solve(Sigma, rho)   # population R-squared of y on the x's
-   ```
-
-   Thousands of matrices at $k$ = 1, 2 and 5 give the distribution of $R^2$
-   that "every correlation matrix equally likely" implies.
-4. **Predict the formula, then test it.** $R^2$ builds up one predictor at a
-   time:
-
-   $$
-   1 - R^2 = (1 - p_1^2)(1 - p_2^2) \cdots (1 - p_k^2),
-   $$
-
-   with $p_j$ the partial correlations of step 2: independent Beta variables
-   whose parameters increase by ½ at each step. A product of such Betas
-   collapses into a single Beta, which predicts $R^2 \sim$ Beta($k/2$, η). For
-   η = 1 the simulated $R^2$ matches that Beta to within simulation noise at
-   every $k$ of the motivating simulation (check M3). Other values of η
-   are not checked for $R^2$.
-
-Each half needs the other: the simulation without the formula gives only
-numbers, and the formula without the simulation could hide a slip. The
-literal reading "every single correlation flat" was checked in the same way,
-with the correlations of an inverse-Wishart with $k + 2$ degrees of freedom
-(Barnard et al., 2000), and gives the same Beta($k/2$, 1) by simulation
-(`R/make_figures.R`).
-
-This is the $R^2$ prior of joint flat partial r. The share per predictor,
-Beta(½, $(k-1)/2$) for every member of the family, is a separate result found
-in the same way ([`2_the_four_priors.md`](../2_the_four_priors.md), "The share per predictor").
-
 ### Why η = 1
 
 η = 1 is the only shape for which every coefficient's partial correlation is
@@ -209,8 +213,8 @@ ordering of the variables the same distribution, so $y$ and the tested
 predictor can be placed last; their partial correlation given all the others
 is then that last-level Beta(η, η).
 
-Simulated KS distances (4,000 matrices per cell; a simulation before the
-simplification, commit fa60f6f; **TO REFRESH** if cited):
+Simulated KS distances (4,000 matrices per cell; from an earlier version of
+the simulation, whose code is not in this repository):
 
 | | $k = 1$ | $k = 3$ | $k = 8$ |
 |---|---|---|---|
@@ -250,7 +254,7 @@ in use.
 
 Zhang et al. (2022) give two kinds of prior. Their conditional
 "uniform-on-ellipsoid" prior (their section 3.1) contains flat R and the rest
-of the family; see "What is new here, and what is not" below. This section is
+of the family; see "What is new here, and what is not" above. This section is
 about the other kind, the marginal version with a Dirichlet split, which is
 what is usually called R2-D2 and what brms offers.
 
@@ -338,74 +342,6 @@ rate of a single parameter whatever $k$ is. How this shows in the test of one
 coefficient is for the later behaviour study. Joint flat partial r is as fast as a local
 prior can be without choosing an effect size; a non-local prior would be
 faster, at the cost of that choice.
-
-## What is new here, and what is not
-
-This section is based on literature searches of November and December 2026. They are not a
-systematic review, and the papers listed at the end of it still need a full
-reading before anything is written up.
-
-The following points are not new, and are cited as such:
-
-- **Three of the priors as one family.** Zhang et al. (2022, section 3.1) put
-  $R^2 \sim$ Beta($a$, $b$) on the explained variance, with the coefficients
-  uniform on the ellipsoid $\beta^\top X^\top X \beta = n R^2 \sigma^2 / (1 - R^2)$.
-  With $b = 1$ and $a = k/2$, ½ or 1 this is joint flat partial r, flat R and
-  flat R-squared; like flatcor, they use the sample covariance of the
-  predictors. They give the density (Proposition 1), the *g*-mixture
-  (Proposition 2) and a Gibbs sampler, and note that $a = k/2$, $b = ½$ is
-  Zellner–Siow. They do not single out or compare these three cases, and
-  report no Bayes factors: their simulations score estimation and the ranking
-  of predictors, with $b = ½$.
-- **A uniform direction with a flat prior on $R^2$.** Goodrich, Gabry and
-  Gelman (2016), an unpublished draft on the `stan_lm` prior, use a uniformly
-  random direction for the correlations, call the uniform prior on $R^2$
-  (flat R-squared here) the uninformative choice, and go on with
-  $R^2 \sim$ Beta($k/2$, η). They illustrate it on one data set and compare no priors
-  on $R^2$.
-- **Joint flat partial r as a joint prior.** It is LKJ(1), uniform over correlation
-  matrices (Lewandowski et al., 2009), and `stan_lm`'s $R^2 \sim$
-  Beta($k/2$, 1) (Gabry & Goodrich). That each partial correlation given all
-  the others is then flat follows from the vine construction.
-- **A shared scale pushing small coefficients towards zero.** This is the
-  conditional Lindley paradox (Som, Hans & MacEachern, 2016); block
-  *g*-priors and their Dirichlet-process mixtures (Porwal & Rodríguez, 2024)
-  are the proposed remedies.
-- **The criteria.** Bayarri et al. (2012); the information inconsistency of
-  standard priors in normal linear models is studied by Mulder, Berger, Peña
-  and Bayarri (2021).
-
-The following points were not found in the literature searched:
-
-- **The three priors compared side by side**: $a = k/2$, ½ and 1 computed with
-  one Stan model (the Bayes factor by
-  bridge sampling) and validated in the same way, on the
-  Bayarri et al. criteria among others. No study was found that maps how their
-  Bayes factors differ as $n$, $k$ and the effect size change. The fourth, independent flat partial r,
-  is computed with the same Stan model and bridge sampling but is outside the
-  family; what its comparison adds is to come.
-- **TO REFRESH** after the full run and the later behaviour study: what the
-  results add that was not found in the literature. The earlier claims about
-  the conditional test (that under joint flat partial r it is the Bayes factor of
-  one joint model, and that under flat R and flat R-squared its drift with $k$
-  moves the threshold and not the ranking) went with that test in flatcor
-  2.0.0; they are in the git history (commit 980741f).
-
-The ranked list of what to read is in [the reading list](../reading_list.md).
-
-The review of objective priors by Consonni, Fouskakis, Liseo and Ntzoufras
-(2018) has been read (its model-comparison part, sections 3.1 to 3.6). It
-does not discuss how the test of one coefficient depends on the number of
-other predictors, priors on $R^2$ or on (partial) correlations, LKJ, or
-operating characteristics such as how often true nulls are confirmed. It
-does cover three points that bear on this project: compatibility of priors
-across models; the unbalanced learning rates of local priors, with
-evidence for a true null growing only as a power of $n$ (Dawid, 2011, as cited there;
-Johnson & Rossell, 2010; see "How fast evidence for a true null grows"); and
-block hyper-*g* priors for the case where one coefficient is much larger than
-the rest (Som et al.), as well as the tendency of hyper-*g* priors to inflate
-the inclusion probabilities of unimportant covariates (Dellaportas et al.,
-2012, as cited there).
 
 ## Closest relatives
 

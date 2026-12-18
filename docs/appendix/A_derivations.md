@@ -16,7 +16,6 @@ sections 7 and 8), the general case follows the same steps. Why these priors:
 
 Checks are named by the study of the validation they belong to (3b.2 is study
 3b, item 2; [`validation_tests.md`](https://github.com/dm-k1/flatcor-simulation-studies/blob/v1-results/docs/validation_tests.md) gives each study's design).
-Places marked **TO REFRESH** are to be filled in from the full run.
 
 The prior is a product of three factors:
 
@@ -158,7 +157,7 @@ $$
 
 For $k = 1$, factors 1 and 2 together give $\tfrac12 (1+f^2)^{-3/2}$ for flat
 R and joint flat partial r. This is the flat-correlation prior on the effect-size
-scale (figure 1 in `1_why_a_choice.md`, in the paper repository flatcor-paper), a $t$ distribution with 2 degrees
+scale (the first figure in [`1_why_a_choice.md`](../1_why_a_choice.md)), a $t$ distribution with 2 degrees
 of freedom and scale $1/\sqrt2$ on $\beta/\sigma$. For flat R-squared they give
 $|f|(1+f^2)^{-2}$.
 
@@ -626,7 +625,7 @@ levels off only at $R^2$ within $10^{-8}$ of 1, beyond what a sampler can
 resolve.
 
 Criterion 2 is checked for nested models only; non-nested comparisons are
-listed as open in the [README](../../README.md#open-questions).
+an open question.
 
 ---
 

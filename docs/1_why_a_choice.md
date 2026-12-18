@@ -148,7 +148,7 @@ valid matrix equally likely":
   sets its prior on $R^2$ (Gabry & Goodrich, rstanarm vignette "Estimating
   regularized linear models"). The step-by-step derivation, as a product of
   the partial correlations, is in [appendix
-  B](appendix/B_relation_to_other_priors.md), "How Beta($k/2$, 1) was found".
+  C](appendix/C_how_the_family_was_found.md).
 
 So keeping each partial correlation flat is not a further choice: it is the
 behaviour of section 2, and its prior on the total is the total those matrices

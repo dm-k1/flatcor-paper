@@ -57,7 +57,7 @@ flat partial r is described after the table):
 
 | Prior | `prior =` | $a$ | At $k = 1$ | Per coefficient | Where it is derived |
 |---|---|---|---|---|---|
-| joint flat partial r | `"joint_partial_r"` | $k/2$ | Jeffreys | flat partial correlation, any $k$ | [appendix B](appendix/B_relation_to_other_priors.md), "How Beta(k/2, 1) was found" |
+| joint flat partial r | `"joint_partial_r"` | $k/2$ | Jeffreys | flat partial correlation, any $k$ | [appendix C](appendix/C_how_the_family_was_found.md) |
 | independent flat partial r | `"independent_partial_r"` | none (not a Beta shape) | same prior as joint flat partial r (and flat R) | flat partial correlation, any $k$, each on its own | below, "Independent flat partial r" |
 | flat R | `"flat_r"` | ½ | Jeffreys | share ~ Beta(½, (k−1)/2) of the total | "The share per predictor" below |
 | flat R-squared | `"flat_r_squared"` | 1 | flat on $r^2$, not on $r$ | share ~ Beta(½, (k−1)/2) of the total | [appendix A](appendix/A_derivations.md), section 2 |

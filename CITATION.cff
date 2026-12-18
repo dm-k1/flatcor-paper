@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+type: software
+title: "flatcor-paper: what a default prior should keep flat"
+abstract: "The argument for what a default prior in linear regression should keep flat, the four candidate priors and their derivations."
+authors:
+  - family-names: Kloppenburg
+    given-names: D.M.
+    affiliation: University of Amsterdam
+repository-code: "https://github.com/dm-k1/flatcor-paper"
+license: MIT

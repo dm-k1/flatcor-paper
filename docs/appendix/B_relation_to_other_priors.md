@@ -39,17 +39,17 @@ $W \sim$ Inverse-Gamma(1, ½) and $B \sim$ Beta($a$, $k/2 - a$). This gives
 Beta(½, $(k-1)/2$) for flat R, Beta(1, $k/2 - 1$) for flat R-squared
 ($k \ge 3$; at $k = 2$ it equals joint flat partial r, and at $k = 1$ it is not a
 *g*-mixture) and $B \equiv 1$ for joint flat partial r
-([appendix A](A_derivations.md), section 8). The table in
-that section shows how much $R^2$ each member expects before any data as $k$
+([appendix A](A_derivations.md), section 8). This representation is in Zhang et al.
+(2022, Proposition 2), for $R^2 \sim$ Beta($a$, $b$) with $a \le k/2$; the three
+priors are its $b = 1$ cases. The table in section 8 of appendix A shows how much $R^2$ each member expects before any data as $k$
 grows: from a median of .25 at every $k$ (flat R) and .50 at every $k$ (flat
 R-squared) to .98 at $k = 30$ (Zellner–Siow).
 
 The flat R hyperprior involves Kummer's confluent hypergeometric function. We
 did not find it to be a special case of the tCCH family of Li and Clyde
 (2018), which unifies the hyper-*g*, beta-prime, robust and intrinsic priors,
-but we have not shown that it is not one. A search of the *g*-prior
-literature did not turn it up, which is the result of a search and not a
-proof that it is new.
+but we have not shown that it is not one. The prior itself is not new: it is
+the case $a = ½$, $b = 1$ of Zhang et al. (2022).
 
 ## Which priors drift with the number of predictors
 
@@ -71,7 +71,7 @@ explained variance.
 | rstanarm `stan_lm`, and **joint flat partial r** (η = 1) | yes, by design | $R^2 \sim$ Beta($k/2$, η); η = 1 is "every correlation matrix equally likely" (next section) |
 | hyper-g (Liang et al., 2008), Maruyama & George (2011) | partly | prior on the shrinkage $g/(1+g)$ |
 | regularised horseshoe | no | global scale tied to the expected number of relevant predictors |
-| R2-D2 (Zhang et al., 2022), R2D2M2 (Aguilar & Bürkner, 2023) | no | fixed prior on $R^2$, Dirichlet split |
+| R2-D2 with a Dirichlet split (Zhang et al., 2022, marginal version), R2D2M2 (Aguilar & Bürkner, 2023) | no, if the prior on $R^2$ is kept fixed | fixed prior on $R^2$, Dirichlet split |
 | **flat R** | no | flat on $R$ for every $k$, even split |
 | **flat R-squared** | no | flat on $R^2$ for every $k$, even split |
 
@@ -248,6 +248,12 @@ in use.
 
 ## How flat R differs from R2-D2
 
+Zhang et al. (2022) give two kinds of prior. Their conditional
+"uniform-on-ellipsoid" prior (their section 3.1) contains flat R and the rest
+of the family; see "What is new here, and what is not" below. This section is
+about the other kind, the marginal version with a Dirichlet split, which is
+what is usually called R2-D2 and what brms offers.
+
 Both can start from Beta(½, 1) on $R^2$, but they turn it into coefficients
 differently, so they are different priors even with one predictor. The same
 holds for flat R-squared against R2-D2 with Beta(1, 1).
@@ -270,8 +276,8 @@ the correlation, from 1,000,000 draws each:
 | median \|r\| | .50 | **.31** |
 
 With nominally the same $R^2$ prior, R2-D2 puts 2.5 times as much weight on
-near-zero correlations, so it leans towards small effects. R2-D2 is not part
-of this project's comparison.
+near-zero correlations, so it leans towards small effects. This version of
+R2-D2 is not part of this project's comparison.
 
 brms's closest built-in option,
 
@@ -335,12 +341,28 @@ faster, at the cost of that choice.
 
 ## What is new here, and what is not
 
-This section is based on a literature search of November 2026. It is not a
+This section is based on literature searches of November and December 2026. They are not a
 systematic review, and the papers listed at the end of it still need a full
 reading before anything is written up.
 
 The following points are not new, and are cited as such:
 
+- **Three of the priors as one family.** Zhang et al. (2022, section 3.1) put
+  $R^2 \sim$ Beta($a$, $b$) on the explained variance, with the coefficients
+  uniform on the ellipsoid $\beta^\top X^\top X \beta = n R^2 \sigma^2 / (1 - R^2)$.
+  With $b = 1$ and $a = k/2$, ½ or 1 this is joint flat partial r, flat R and
+  flat R-squared; like flatcor, they use the sample covariance of the
+  predictors. They give the density (Proposition 1), the *g*-mixture
+  (Proposition 2) and a Gibbs sampler, and note that $a = k/2$, $b = ½$ is
+  Zellner–Siow. They do not single out or compare these three cases, and
+  report no Bayes factors: their simulations score estimation and the ranking
+  of predictors, with $b = ½$.
+- **A uniform direction with a flat prior on $R^2$.** Goodrich, Gabry and
+  Gelman (2016), an unpublished draft on the `stan_lm` prior, use a uniformly
+  random direction for the correlations, call the uniform prior on $R^2$
+  (flat R-squared here) the uninformative choice, and go on with
+  $R^2 \sim$ Beta($k/2$, η). They illustrate it on one data set and compare no priors
+  on $R^2$.
 - **Joint flat partial r as a joint prior.** It is LKJ(1), uniform over correlation
   matrices (Lewandowski et al., 2009), and `stan_lm`'s $R^2 \sim$
   Beta($k/2$, 1) (Gabry & Goodrich). That each partial correlation given all
@@ -355,10 +377,11 @@ The following points are not new, and are cited as such:
 
 The following points were not found in the literature searched:
 
-- **Three of the priors as one family**, $R^2 \sim$ Beta($a$, 1) with
-  $a = k/2$, ½ or 1, computed with one Stan model (the Bayes factor by
-  bridge sampling) and validated side by side in the same way, on the
-  Bayarri et al. criteria among others. The fourth, independent flat partial r,
+- **The three priors compared side by side**: $a = k/2$, ½ and 1 computed with
+  one Stan model (the Bayes factor by
+  bridge sampling) and validated in the same way, on the
+  Bayarri et al. criteria among others. No study was found that maps how their
+  Bayes factors differ as $n$, $k$ and the effect size change. The fourth, independent flat partial r,
   is computed with the same Stan model and bridge sampling but is outside the
   family; what its comparison adds is to come.
 - **TO REFRESH** after the full run and the later behaviour study: what the
@@ -386,6 +409,9 @@ the inclusion probabilities of unimportant covariates (Dellaportas et al.,
 
 ## Closest relatives
 
+- Zhang, Naughton, Bondell and Reich (2022), the uniform-on-ellipsoid prior:
+  the same construction with $R^2 \sim$ Beta($a$, $b$), so it contains all three
+  priors of the family; used for estimation, not for Bayes factors.
 - Jeffreys' flat prior on a correlation, and the work of Ly, Verhagen and
   Wagenmakers on Jeffreys' default tests: flat R and joint flat partial r reduce to
   this prior with one predictor.
@@ -395,8 +421,8 @@ the inclusion probabilities of unimportant covariates (Dellaportas et al.,
   tests a coefficient by comparing models instead. Flat R puts the same kind
   of prior on the total instead of on each partial correlation.
 - rstanarm `stan_lm` (Gabry & Goodrich): the same construction with
-  $R^2 \sim$ Beta($k/2$, η), used for estimation only; with η = 1 it is flat
-  partial r.
+  $R^2 \sim$ Beta($k/2$, η), used for estimation only; with η = 1 it is joint flat
+  partial r. Its background is the draft by Goodrich, Gabry and Gelman (2016).
 
 ## References
 
@@ -415,6 +441,9 @@ the inclusion probabilities of unimportant covariates (Dellaportas et al.,
   arXiv:2503.10787.
 - Gabry, J., & Goodrich, B. Estimating regularized linear models with
   rstanarm (`stan_lm` vignette). https://mc-stan.org/rstanarm/articles/lm.html
+- Goodrich, B., Gabry, J., & Gelman, A. (2016). Regularizing Bayesian linear
+  models with an informative prior on R². Unpublished draft, 2 April 2016.
+  https://github.com/jgabry/R2prior
 - Johnson, V. E., & Rossell, D. (2010). On the use of non-local prior
   densities in Bayesian hypothesis tests. *Journal of the Royal Statistical
   Society: Series B*, *72*(2), 143–170. https://doi.org/10.1111/j.1467-9868.2009.00730.x
@@ -442,4 +471,5 @@ the inclusion probabilities of unimportant covariates (Dellaportas et al.,
   in Bayesian linear models. *Biometrika*.
 - Zhang, Y. D., Naughton, B. P., Bondell, H. D., & Reich, B. J. (2022).
   Bayesian regression using a prior on the model fit: The R2-D2 shrinkage prior.
-  *JASA*.
+  *JASA*, *117*(538), 862–874. https://doi.org/10.1080/01621459.2020.1825449.
+  Section and proposition numbers here follow arXiv:1609.00046v3.

@@ -25,7 +25,7 @@ priors come from is described in
 [`1_why_a_choice.md`](../1_why_a_choice.md), sections 2 and 3 (the motivating simulation).
 
 Checks are named by the study of the validation they belong to (3b.5 is
-study 3b, item 5; [`validation_tests.md`](https://github.com/dm-k1/flatcor-simulation-studies/blob/v1-results/docs/validation_tests.md) gives each study's design),
+study 3b, item 5; [`validation_tests.md`](https://github.com/dm-k1/flatcor-simulation-studies/blob/main/project_1_validation/docs/validation_tests.md) gives each study's design),
 or by their name in the motivating simulation (M0 to M4,
 [`R/motivating_simulation.R`](../../R/motivating_simulation.R)).
 
@@ -143,7 +143,7 @@ they differ in one claim:
 | | what is flat | implied $R^2$ | median $R^2$, $k$ = 1 / 3 / 10 / 30 | Jeffreys at $k = 1$? |
 |---|---|---|---|---|
 | **joint flat partial r** | every correlation matrix of $(y, x_1 \ldots x_k)$ | Beta($k/2$, 1) | .25 / .63 / .87 / .95 | yes |
-| **independent flat partial r** | each partial correlation on its own, not linked to the others | no closed form for $k > 1$ (depends on $\Sigma$); simulated | to come (planned comparison) | yes |
+| **independent flat partial r** | each partial correlation on its own, not linked to the others | no closed form for $k > 1$ (depends on $\Sigma$); simulated | .25 / not computed yet | yes |
 | **flat R** | the total $R$, whatever $k$ is | Beta(½, 1) | .25 / .25 / .25 / .25 | yes |
 | **flat R-squared** | the total $R^2$, whatever $k$ is | Beta(1, 1) | .50 / .50 / .50 / .50 | no: $r$ has density $\lvert r\rvert$ |
 

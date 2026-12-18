@@ -6,8 +6,9 @@ and the motivating simulation. For the overview of the whole project, see
 [Objective-bayes](https://github.com/dm-k1/Objective-bayes).
 
 **Status:** the argument, the four priors and the derivations are written. The
-validation has run. The paper itself, with the recommendation, is still to be
-written.
+validation has run for three of the four priors; independent flat partial r
+waits for the next full run. The recommendation is provisional, and the paper
+itself is still to be written.
 
 ## Reading order
 

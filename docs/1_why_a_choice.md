@@ -231,9 +231,11 @@ come first, for each of the four: does it work correctly as a Bayesian prior
 (the software draws it, its posterior and its Bayes factors are computed
 correctly, and it behaves the way a default prior should), and how does it
 behave as a test as predictors are added? The
-validation answers the first for all four, in the same way for each
-([`validation.ipynb`](https://github.com/dm-k1/flatcor-simulation-studies/blob/v1-results/validation.ipynb); what each study tests is in
-[`validation_tests.md`](https://github.com/dm-k1/flatcor-simulation-studies/blob/v1-results/docs/validation_tests.md)); the second is a later study. Under flat R
+validation answers the first, in the same way for each
+([results](https://github.com/dm-k1/flatcor-simulation-studies/tree/main/project_1_validation/results); what each study tests is in
+[`validation_tests.md`](https://github.com/dm-k1/flatcor-simulation-studies/blob/main/project_1_validation/docs/validation_tests.md)). Its full run so far covers joint flat partial
+r, flat R and flat R-squared; independent flat partial r was added later and
+waits for the next full run. The second question is a later study. Under flat R
 and flat R-squared, one consequence of section 3 is already predictable: a
 prior that narrows each partial correlation as $k$ grows expects each
 coefficient to be a smaller part of the total, so its test of one coefficient

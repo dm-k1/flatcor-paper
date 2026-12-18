@@ -15,7 +15,7 @@ sections 7 and 8), the general case follows the same steps. Why these priors:
 [`2_the_four_priors.md`](../2_the_four_priors.md).
 
 Checks are named by the study of the validation they belong to (3b.2 is study
-3b, item 2; [`validation_tests.md`](https://github.com/dm-k1/flatcor-simulation-studies/blob/v1-results/docs/validation_tests.md) gives each study's design).
+3b, item 2; [`validation_tests.md`](https://github.com/dm-k1/flatcor-simulation-studies/blob/main/project_1_validation/docs/validation_tests.md) gives each study's design).
 
 The prior is a product of three factors:
 
@@ -263,10 +263,10 @@ its normalising constants (including that of $z$'s density, which depends on
 $k$), so that the model's marginal likelihood can be estimated from it
 (section 7). With no predictors ($K = 0$) it is the intercept-only model.
 
-In these coordinates the prior has no peak. Study 1a ([`R/2_studies/1a_prior_sampling/`](https://github.com/dm-k1/flatcor-simulation-studies/tree/v1-results/R/2_studies/1a_prior_sampling) in flatcor-simulation-studies)
+In these coordinates the prior has no peak. Study 1a ([`1a_prior_sampling/`](https://github.com/dm-k1/flatcor-simulation-studies/tree/main/project_1_validation/studies/1a_prior_sampling) in flatcor-simulation-studies)
 checks that the prior is reproduced for $k$ = 1, 3 and 8 for each prior, and
 study 2a that the posterior is calibrated (simulation-based calibration, all
-three priors of the family; the independent prior to come).
+three priors of the family; independent flat partial r is not in the full run yet).
 
 ---
 
@@ -477,7 +477,7 @@ implied $R^2$ before any data are seen ($n = 100$):
 | **flat R** | .25 | .25 | .25 | .25 |
 | **flat R-squared** ($a = 1$) | .50 | .50 | .50 | .50 |
 | **joint flat partial r** ($a = k/2$) | .25 | .63 | .87 | .95 |
-| **independent flat partial r** | .25 | to come (depends on $\Sigma$; simulated) | to come | to come |
+| **independent flat partial r** | .25 | not computed yet (depends on $\Sigma$) | not computed yet | not computed yet |
 
 The robust and intrinsic priors also scale $g$ with $k$, and drift less than
 Zellner–Siow, but their implied $R^2$ still changes with $k$.
@@ -588,21 +588,25 @@ without the term is 1/(1 + BF₁₀).
 
 Bayarri, Berger, Forte and García-Donato (2012) list seven criteria that a
 default prior for model choice should meet. The table gives the status for
-each of the four priors; the column for independent flat partial r is to come from the planned comparison. "Checked" means a numerical check in study 3b
-([`R/2_studies/3b_default_criteria/`](https://github.com/dm-k1/flatcor-simulation-studies/tree/v1-results/R/2_studies/3b_default_criteria) in flatcor-simulation-studies; invariance in study 1b), with flatcor's
+each of the four priors; the full run does not cover independent flat partial r yet. "Checked" means a numerical check in study 3b
+([`3b_default_criteria/`](https://github.com/dm-k1/flatcor-simulation-studies/tree/main/project_1_validation/studies/3b_default_criteria) in flatcor-simulation-studies; invariance in study 1b), with flatcor's
 Bayes factor by bridge sampling, in the settings it covers (growing $k$ up to
-90); none of the criteria is proven analytically here. **TO REFRESH:** the
-results in the table, from the full run.
+90); none of the criteria is proven analytically here. The
+results are those of the full run on flatcor 2 ([results](https://github.com/dm-k1/flatcor-simulation-studies/tree/main/project_1_validation/results), 21 November
+2026): in 3b.1 every log Bayes factor is within 1.5 Monte Carlo standard errors
+of 0; in 3b.2 it rises from about 13 to 61–62 as $R^2$ goes from .9 to .9999; in
+3b.7 the distance to the limiting prior is below the critical value (.014) from
+$n = 300$; in 1b no pooled change is larger than .006.
 
 | # | Criterion | Meaning | Joint flat partial r | Independent flat partial r | Flat R | Flat R-squared |
 |---|---|---|---|---|---|---|
-| 1 | Basic | the prior on the tested coefficients is proper, and not arbitrarily vague | **met**, by construction | to come (planned comparison) | **met** | **met** |
-| 2 | Model selection consistency | the true model's posterior probability goes to 1 as $n$ grows | checked (3b.3–3b.6, 3b.8–3b.9): expected null rate $\tfrac q2 \log n$ in every case. **TO REFRESH:** slopes | to come (planned comparison) | checked (same): expected $\tfrac12 \log n$ against the intercept-only model, $\tfrac q2 \log n$ otherwise. **TO REFRESH:** slopes | checked (same): expected $\log n$ against the intercept-only model, $\tfrac q2 \log n$ otherwise. **TO REFRESH:** slopes |
-| 3 | Information consistency | BF → ∞ as $R^2 \to 1$ | **met for $n \ge k + 3$** (derived below); checked (3b.2) | to come (planned comparison) | **met for $n \ge k + 3$**; checked (3b.2) | **met for $n \ge k + 3$**; checked (3b.2) |
-| 4 | Intrinsic consistency | the prior converges to a fixed proper prior as $n$ grows | checked (3b.7) | to come (planned comparison) | checked (3b.7) | checked (3b.7) |
-| 5 | Predictive matching | on minimal samples ($n = k + 1$) BF = 1 with the null and between models of equal size | **met** (section 7); checked (3b.1) | to come (planned comparison) | **met**; checked (3b.1) | **met**; checked (3b.1) |
-| 6 | Measurement invariance | units of the data do not change the answer | **met**, by construction; checked (1b) | to come (planned comparison) | **met**; checked (1b) | **met**; checked (1b) |
-| 7 | Group invariance | the common parameters get the right-Haar prior, and the prior respects the invariance | **met** | to come (planned comparison) | **met** | **met** |
+| 1 | Basic | the prior on the tested coefficients is proper, and not arbitrarily vague | **met**, by construction | not written out here | **met** | **met** |
+| 2 | Model selection consistency | the true model's posterior probability goes to 1 as $n$ grows | checked (3b.3–3b.6, 3b.8–3b.9): expected null rate $\tfrac q2 \log n$ in every case; estimated 0.47–0.50 ($q = 1$), 1.43–1.51 ($q = 3$), 2.81–2.83 ($q = 6$) | not in the full run yet | checked (same): expected $\tfrac12 \log n$ against the intercept-only model, $\tfrac q2 \log n$ otherwise; estimated 0.48–0.51 against the intercept-only model; otherwise 0.51–0.53, 1.49, 3.00 ($q$ = 1, 3, 6) | checked (same): expected $\log n$ against the intercept-only model, $\tfrac q2 \log n$ otherwise; estimated 0.95–1.03 against the intercept-only model; otherwise 0.51, 1.47, 2.99 ($q$ = 1, 3, 6) |
+| 3 | Information consistency | BF → ∞ as $R^2 \to 1$ | **met for $n \ge k + 3$** (derived below); checked (3b.2) | not in the full run yet | **met for $n \ge k + 3$**; checked (3b.2) | **met for $n \ge k + 3$**; checked (3b.2) |
+| 4 | Intrinsic consistency | the prior converges to a fixed proper prior as $n$ grows | checked (3b.7) | not in the full run yet | checked (3b.7) | checked (3b.7) |
+| 5 | Predictive matching | on minimal samples ($n = k + 1$) BF = 1 with the null and between models of equal size | **met** (section 7); checked (3b.1) | not in the full run yet | **met**; checked (3b.1) | **met**; checked (3b.1) |
+| 6 | Measurement invariance | units of the data do not change the answer | **met**, by construction; checked (1b) | not in the full run yet | **met**; checked (1b) | **met**; checked (1b) |
+| 7 | Group invariance | the common parameters get the right-Haar prior, and the prior respects the invariance | **met** | not written out here | **met** | **met** |
 
 Dimensional matching follows from predictive matching for the three priors of the family:
 the Bayes factor depends only on $R^2$, $n$ and $k$, and $R^2 = 1$ for every
